@@ -86,6 +86,8 @@
         .tab-panel.active { display: block; }
         details > summary { list-style: none; }
         details > summary::-webkit-details-marker { display: none; }
+        body.worker-mode .money-only { display: none !important; }
+        body.worker-mode .owner-only { display: none !important; }
     </style>
 </head>
 <body class="bg-slate-100">
@@ -99,9 +101,10 @@
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" id="btnRetrySync" onclick="window.pushToCloud && window.pushToCloud(true)" class="hidden px-2 py-1.5 rounded-lg bg-rose-500 text-white text-[11px] font-bold shadow-sm active:scale-95 transition">Thử lại</button>
-                <button type="button" id="btnGoogleAuth" onclick="window.handleGoogleAuth && window.handleGoogleAuth()" class="px-2.5 py-1.5 rounded-lg bg-white theme-text text-xs font-bold shadow-sm active:scale-95 transition">Đăng nhập</button>
-                <button type="button" onclick="openExcelExportModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-900 text-xs font-bold shadow-sm active:scale-95 transition">Excel</button>
-                <button type="button" id="btnOpenSettings" onclick="switchTab('settings')" aria-label="Cài đặt và Giao diện" title="Cài đặt & Giao diện" class="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 text-white text-sm flex items-center justify-center shadow-sm active:scale-95 transition">⚙️</button>
+                <button type="button" id="btnWorkerModeHeader" onclick="toggleWorkerMode()" title="Bật/tắt chế độ đi chuồng gọn nhẹ cho công nhân" class="px-2 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold shadow-sm active:scale-95 transition">👷 Đi chuồng</button>
+                <button type="button" id="btnGoogleAuth" onclick="window.handleGoogleAuth && window.handleGoogleAuth()" class="px-2.5 py-1.5 rounded-lg bg-white theme-text text-xs font-bold shadow-sm active:scale-95 transition money-only">Đăng nhập</button>
+                <button type="button" onclick="openExcelExportModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-900 text-xs font-bold shadow-sm active:scale-95 transition money-only">Excel</button>
+                <button type="button" id="btnOpenSettings" onclick="switchTab('settings')" aria-label="Cài đặt và Giao diện" title="Cài đặt & Giao diện" class="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 text-white text-sm flex items-center justify-center shadow-sm active:scale-95 transition money-only">⚙️</button>
             </div>
         </div>
     </header>
@@ -294,6 +297,51 @@
 
         <!-- ==================== TAB 2: ĐÀN LỢN (1 CHẠM TRÊN SƠ ĐỒ Ô CHUỒNG) ==================== -->
         <section id="tab-herd" class="tab-panel space-y-3">
+
+            <!-- Bảng kiểm soát nhanh 30 giây cho chủ trại -->
+            <div id="ownerQuickBoard" class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-slate-800">🧭 Kiểm soát nhanh hôm nay</span>
+                    <span class="text-[10px] font-semibold text-slate-400">Chạm ô để xem</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 text-center">
+                    <button type="button" onclick="setPenFilter('alert');document.getElementById('penGridContainer').scrollIntoView({behavior:'smooth'})" class="p-2 rounded-xl bg-rose-50 border border-rose-200 active:scale-95 transition">
+                        <div class="text-[10px] font-semibold text-rose-700">Ô bệnh</div>
+                        <div id="qbSickCount" class="text-sm font-extrabold text-rose-700 mt-0.5">0</div>
+                    </button>
+                    <button type="button" onclick="document.getElementById('todayTasksCard').scrollIntoView({behavior:'smooth'})" class="p-2 rounded-xl bg-amber-50 border border-amber-200 active:scale-95 transition">
+                        <div class="text-[10px] font-semibold text-amber-800">Trễ/Hôm nay</div>
+                        <div id="qbTaskCount" class="text-sm font-extrabold text-amber-800 mt-0.5">0</div>
+                    </button>
+                    <button type="button" onclick="switchTab('inventory')" class="p-2 rounded-xl bg-orange-50 border border-orange-200 active:scale-95 transition">
+                        <div class="text-[10px] font-semibold text-orange-800">Kho sắp hết</div>
+                        <div id="qbLowInvCount" class="text-sm font-extrabold text-orange-800 mt-0.5">0</div>
+                    </button>
+                    <button type="button" onclick="switchTab('finance');switchFinSubTab('list');document.getElementById('finFilter').value='debt';renderFinance();" class="money-only p-2 rounded-xl bg-blue-50 border border-blue-200 active:scale-95 transition">
+                        <div class="text-[10px] font-semibold text-blue-800">Khách nợ</div>
+                        <div id="qbDebtShort" class="text-[11px] font-extrabold text-blue-800 mt-1 truncate">0 đ</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- MỤC 10: Cảnh báo sắp hết cám/thuốc do công nhân báo nhanh -->
+            <div id="lowStockAlertBanner" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-rose-800">⚠️ Đang báo sắp hết đồ ngoài chuồng:</span>
+                    <button type="button" onclick="clearAllLowStockAlerts()" class="text-[10px] font-bold text-rose-600 underline shrink-0">Đã mua xong</button>
+                </div>
+                <div id="lowStockAlertChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- MỤC 2 & 4: Khung "Việc cần làm hôm nay" + Nhắc trước 2 ngày dọn chuồng -->
+            <div id="todayTasksCard" class="bg-white rounded-2xl p-3.5 shadow-sm border-2 border-amber-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-xs font-extrabold text-slate-800">📋 Việc cần làm hôm nay</h2>
+                    <button type="button" onclick="openReportLowStockModal()" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-extrabold active:scale-95 transition">⚠️ Báo hết đồ</button>
+                </div>
+                <div id="todayTasksList" class="space-y-1.5 text-xs text-slate-600">Hôm nay chưa có việc gấp nào 🎉</div>
+            </div>
+
             <!-- Tổng đàn nhanh cho người nuôi & chủ trại -->
             <div class="grid grid-cols-2 gap-2">
                 <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/70">
@@ -334,7 +382,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <h2 class="text-sm font-extrabold text-slate-800">🏠 Sơ đồ ô chuồng (Chạm để chăm)</h2>
-                        <p class="text-[11px] text-slate-500">Đi tới chuồng nào chạm đúng ô đó — app tự ghi sổ</p>
+                        <p class="text-[11px] text-slate-500">Tự hiện số ngày tuổi • Chạm ô là xử lý ngay</p>
                     </div>
                     <button type="button" onclick="openAddPenModal()" class="px-3 py-2 rounded-xl theme-btn-primary text-xs font-bold shadow-sm shrink-0 active:scale-95 transition">+ Thêm ô</button>
                 </div>
@@ -526,10 +574,26 @@
                     </div>
                     <div class="min-w-0">
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Loại phiếu</label>
-                        <select id="invType" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800">
+                        <select id="invType" onchange="toggleInvSellFields()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800">
                             <option value="in">+ Nhập kho</option>
-                            <option value="out">- Xuất dùng</option>
+                            <option value="out">- Xuất dùng (trại nhà)</option>
+                            <option value="sell">💰 Xuất bán cho khách</option>
                         </select>
+                    </div>
+                </div>
+                <div id="invSellFieldsBox" class="hidden p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+                    <div class="text-[11px] font-bold text-emerald-900">💰 Thông tin bán lẻ cho khách (tự ghi Doanh thu / Công nợ):</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="invSellCustomer" placeholder="Tên khách mua (VD: Anh Hùng)" class="px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs text-slate-800" />
+                        <select id="invSellPayment" class="px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-bold text-slate-800">
+                            <option value="Tiền mặt">Tiền mặt</option>
+                            <option value="Chuyển khoản">Chuyển khoản</option>
+                            <option value="Công nợ">Ghi nợ (Chưa trả)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-emerald-800 mb-1">Giá bán lẻ / đơn vị (đ) — bỏ trống sẽ dùng ô Giá bên dưới</label>
+                        <input type="number" step="any" id="invSellPrice" placeholder="VD: 370000" class="px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-bold text-slate-800" />
                     </div>
                 </div>
                 <div>
@@ -693,6 +757,25 @@
                     <div class="text-[11px] font-semibold text-slate-500">Trại đang nợ (Phải trả)</div>
                     <div id="repPayable" class="text-sm font-bold text-rose-600 mt-0.5">0 đ</div>
                 </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-2.5">
+                <h3 class="text-xs font-bold text-slate-700">💼 Tách bạch 2 mảng Lãi / Lỗ (trong kỳ)</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <div class="text-[10px] font-semibold text-emerald-800">🐷 Lãi nuôi lợn</div>
+                        <div id="repFarmProfit" class="text-sm font-extrabold text-emerald-700 mt-0.5">0 đ</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
+                        <div class="text-[10px] font-semibold text-indigo-800">🛍️ Lãi bán cám &amp; thuốc</div>
+                        <div id="repRetailProfit" class="text-sm font-extrabold text-indigo-700 mt-0.5">0 đ</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-2">
+                <h3 class="text-xs font-bold text-slate-700">📒 Công nợ gom theo từng khách hàng</h3>
+                <div id="repDebtByCustomer" class="space-y-1.5 text-xs text-slate-500">Chưa có công nợ khách mua hàng.</div>
             </div>
 
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-2.5">
@@ -886,10 +969,10 @@
         </section>
     </main>
 
-    <!-- Bottom Navigation (5 tab gọn đẹp) -->
+    <!-- Bottom Navigation (5 tab gọn đẹp, ẩn tab tiền khi bật Chế độ đi chuồng) -->
     <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg nav-safe-bottom">
-        <div class="max-w-lg mx-auto grid grid-cols-5 px-1 py-1.5">
-            <button type="button" data-tab="finance" onclick="switchTab('finance')" class="nav-btn flex flex-col items-center py-1 rounded-xl theme-text font-bold">
+        <div id="bottomNavGrid" class="max-w-lg mx-auto grid grid-cols-5 px-1 py-1.5">
+            <button type="button" data-tab="finance" onclick="switchTab('finance')" class="nav-btn money-only flex flex-col items-center py-1 rounded-xl theme-text font-bold">
                 <span class="text-lg leading-none">💰</span>
                 <span class="text-[10px] mt-1">Thu Chi</span>
             </button>
@@ -905,7 +988,7 @@
                 <span class="text-lg leading-none">📅</span>
                 <span class="text-[10px] mt-1">Lịch</span>
             </button>
-            <button type="button" data-tab="report" onclick="switchTab('report')" class="nav-btn flex flex-col items-center py-1 rounded-xl text-slate-400 font-bold">
+            <button type="button" data-tab="report" onclick="switchTab('report')" class="nav-btn money-only flex flex-col items-center py-1 rounded-xl text-slate-400 font-bold">
                 <span class="text-lg leading-none">📊</span>
                 <span class="text-[10px] mt-1">Báo cáo</span>
             </button>
@@ -933,6 +1016,30 @@
                 <button type="button" onclick="closeConfirmModal(false)" class="py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">Hủy</button>
                 <button type="button" onclick="closeConfirmModal(true)" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Xác nhận</button>
             </div>
+        </div>
+    </div>
+
+    <!-- MỤC 10: Modal Báo sắp hết cám / thuốc 1 chạm -->
+    <div id="reportLowStockModal" class="fixed inset-0 z-50 hidden bg-black/40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-rose-700">⚠️ Báo sắp hết cám / thuốc</h3>
+                <button type="button" onclick="closeReportLowStockModal()" class="text-xs font-bold text-slate-400">Đóng</button>
+            </div>
+            <p class="text-[11px] text-slate-500">Chạm chọn món sắp hết ngoài chuồng để chủ trại gọi đại lý giao ngay:</p>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="toggleLowStockAlert('Cám sữa')" class="ls-chip py-2.5 rounded-xl border-2 text-xs font-bold" data-ls="Cám sữa">Cám sữa</button>
+                <button type="button" onclick="toggleLowStockAlert('Cám nái')" class="ls-chip py-2.5 rounded-xl border-2 text-xs font-bold" data-ls="Cám nái">Cám nái</button>
+                <button type="button" onclick="toggleLowStockAlert('Cám thịt')" class="ls-chip py-2.5 rounded-xl border-2 text-xs font-bold" data-ls="Cám thịt">Cám thịt</button>
+                <button type="button" onclick="toggleLowStockAlert('Sắt')" class="ls-chip py-2.5 rounded-xl border-2 text-xs font-bold" data-ls="Sắt">Sắt tiêm</button>
+                <button type="button" onclick="toggleLowStockAlert('Vắc-xin')" class="ls-chip py-2.5 rounded-xl border-2 text-xs font-bold" data-ls="Vắc-xin">Vắc-xin</button>
+                <button type="button" onclick="toggleLowStockAlert('Thuốc tiêu chảy')" class="ls-chip py-2.5 rounded-xl border-2 text-xs font-bold" data-ls="Thuốc tiêu chảy">Thuốc tiêu chảy</button>
+            </div>
+            <div class="flex gap-1.5 pt-1">
+                <input type="text" id="customLowStockInput" placeholder="Hoặc gõ món khác..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+                <button type="button" onclick="addCustomLowStockAlert()" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold shrink-0">Báo</button>
+            </div>
+            <button type="button" onclick="closeReportLowStockModal()" class="w-full py-2.5 rounded-xl theme-btn-primary text-xs font-bold">Xong</button>
         </div>
     </div>
 
@@ -969,9 +1076,15 @@
                     <input type="number" id="newPenCapacity" min="0" value="30" placeholder="0 = bỏ qua" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-800" />
                 </div>
             </div>
-            <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Đợt / Ghi chú (tùy chọn)</label>
-                <input type="text" id="newPenBatch" placeholder="VD: Đợt T12..." class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" />
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Ngày đẻ / vào ô</label>
+                    <input type="date" id="newPenStartDate" class="px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Đợt / Ghi chú</label>
+                    <input type="text" id="newPenBatch" placeholder="VD: Đợt T12..." class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" />
+                </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <button type="button" onclick="closeAddPenModal()" class="py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">Hủy</button>
@@ -980,9 +1093,9 @@
         </div>
     </div>
 
-    <!-- MODAL CHĂM Ô CHUỒNG 1 CHẠM (DÀNH RIÊNG CHO NGƯỜI CÔNG NHÂN) -->
+    <!-- MODAL CHĂM Ô CHUỒNG 1 CHẠM (ĐẦY ĐỦ 10 MỤC CHO CÔNG NHÂN) -->
     <div id="penDetailModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-sm w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-3.5">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-sm w-full max-h-[92vh] overflow-y-auto p-5 shadow-2xl space-y-3.5">
             <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                     <h3 id="penDetailTitle" class="text-base font-extrabold text-slate-900 truncate">Ô chuồng</h3>
@@ -991,10 +1104,22 @@
                 <button type="button" onclick="closePenDetailModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 shrink-0">Đóng</button>
             </div>
 
-            <!-- 1. Số con to rõ ngay đầu -->
-            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-600">Đang nuôi trong ô</span>
-                <span id="penCurrentCountBig" class="text-2xl font-extrabold theme-text">0 con</span>
+            <!-- 1. Số con to rõ ngay đầu + Số ngày tuổi -->
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                    <div class="text-xs font-bold text-slate-600">Đang nuôi trong ô</div>
+                    <div id="penDetailAgeText" class="text-[11px] font-bold text-emerald-700 mt-0.5"></div>
+                </div>
+                <span id="penCurrentCountBig" class="text-2xl font-extrabold theme-text shrink-0">0 con</span>
+            </div>
+
+            <!-- MỤC 6: Trạng thái chuồng trống (chỉ hiện khi 0 con) -->
+            <div id="penCleanStatusBox" class="hidden space-y-1.5">
+                <div class="text-[11px] font-bold text-slate-500">Trạng thái vệ sinh chuồng trống:</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-clean="dirty" onclick="quickSetPenCleanStatus('dirty')" class="pen-clean-btn py-2.5 rounded-xl border-2 text-xs font-extrabold transition active:scale-95">🟤 Chờ rửa / Sát trùng</button>
+                    <button type="button" data-clean="clean" onclick="quickSetPenCleanStatus('clean')" class="pen-clean-btn py-2.5 rounded-xl border-2 text-xs font-extrabold transition active:scale-95">🧼 Sạch – Đón lợn được</button>
+                </div>
             </div>
 
             <!-- 2. Đổi màu sức khỏe 1 chạm (tự lưu ngay) -->
@@ -1006,6 +1131,30 @@
                     <button type="button" data-phealth="sick" onclick="quickSetPenHealth('sick')" class="pen-health-btn py-3 rounded-2xl border-2 text-xs font-extrabold transition active:scale-95">🔴 Bệnh</button>
                 </div>
             </div>
+
+            <!-- MỤC 3: Nút chọn nhanh triệu chứng bệnh (khỏi gõ chữ) -->
+            <div class="space-y-1.5">
+                <div class="text-[11px] font-bold text-slate-500">Chọn nhanh triệu chứng (chạm bật/tắt):</div>
+                <div class="flex flex-wrap gap-1.5" id="penSymptomChips">
+                    <button type="button" data-sym="Tiêu chảy" onclick="togglePenSymptom('Tiêu chảy')" class="sym-chip px-2.5 py-1.5 rounded-xl border text-[11px] font-bold">Tiêu chảy</button>
+                    <button type="button" data-sym="Ho / Hô hấp" onclick="togglePenSymptom('Ho / Hô hấp')" class="sym-chip px-2.5 py-1.5 rounded-xl border text-[11px] font-bold">Ho / Hô hấp</button>
+                    <button type="button" data-sym="Bỏ ăn" onclick="togglePenSymptom('Bỏ ăn')" class="sym-chip px-2.5 py-1.5 rounded-xl border text-[11px] font-bold">Bỏ ăn</button>
+                    <button type="button" data-sym="Sốt" onclick="togglePenSymptom('Sốt')" class="sym-chip px-2.5 py-1.5 rounded-xl border text-[11px] font-bold">Sốt</button>
+                    <button type="button" data-sym="Mẹ đè" onclick="togglePenSymptom('Mẹ đè')" class="sym-chip px-2.5 py-1.5 rounded-xl border text-[11px] font-bold">Mẹ đè</button>
+                    <button type="button" data-sym="Đang tiêm thuốc" onclick="togglePenSymptom('Đang tiêm thuốc')" class="sym-chip px-2.5 py-1.5 rounded-xl border text-[11px] font-bold">Đang tiêm thuốc</button>
+                </div>
+            </div>
+
+            <!-- MỤC 7 & 8: Nhắc tiêm lại ngày mai + Bấm nhanh +1 bao cám -->
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="quickScheduleNextShot()" class="py-2.5 px-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-[11px] font-extrabold active:scale-95 transition">💉 Tiêm nhắc lại ngày mai</button>
+                <button type="button" onclick="quickAddFeedBag(1)" class="py-2.5 px-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-extrabold active:scale-95 transition">🥣 +1 bao cám hôm nay</button>
+            </div>
+            <div id="penFeedCompareBox" class="px-3 py-2 rounded-xl bg-amber-50/50 border border-amber-200/70 flex items-center justify-between text-[11px] text-amber-900">
+                <span id="penFeedCompareText">Hôm nay: <b>0 bao</b> • Hôm qua: <b>0 bao</b></span>
+                <button type="button" onclick="quickAddFeedBag(-1)" class="text-[10px] font-bold text-slate-500 underline">-1</button>
+            </div>
+            <div id="penMedWarningBox" class="hidden px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-800"></div>
 
             <!-- 3. 4 Nút việc hằng ngày (tự cộng/trừ cả ô VÀ sổ tổng!) -->
             <div class="space-y-1.5">
@@ -1056,15 +1205,38 @@
                 <button type="button" onclick="confirmPenQuickAction()" class="w-full py-3 rounded-xl theme-btn-primary text-sm font-extrabold shadow-sm active:scale-95 transition">✓ Xác nhận &amp; Tự ghi sổ</button>
             </div>
 
+            <!-- MỤC 9: Chụp ảnh nhanh gửi lên ô chuồng -->
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-slate-700">📷 Ảnh tình trạng ô chuồng</span>
+                    <label class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px] font-bold text-slate-700 cursor-pointer active:scale-95 transition">
+                        Chụp / Chọn ảnh
+                        <input type="file" id="penPhotoInput" accept="image/*" capture="environment" onchange="handlePenPhotoUpload(event)" class="hidden" />
+                    </label>
+                </div>
+                <div id="penPhotoPreviewWrap" class="hidden flex items-center gap-2.5">
+                    <img id="penPhotoPreview" src="" alt="Ảnh ô chuồng" onclick="openImageViewer(this.src)" class="w-16 h-16 rounded-xl object-cover border border-slate-300 cursor-pointer" />
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[11px] font-bold text-emerald-700">Đã gắn ảnh vào ô</div>
+                        <div class="text-[10px] text-slate-500">Chạm ảnh để phóng to</div>
+                    </div>
+                    <button type="button" onclick="clearPenPhoto()" class="text-[11px] font-bold text-rose-600 shrink-0">Gỡ ảnh</button>
+                </div>
+            </div>
+
             <!-- 4. Ghi chú bệnh / Sửa thông tin ô (thu gọn cho đỡ rối) -->
             <details class="rounded-xl bg-slate-50 border border-slate-200 overflow-hidden">
                 <summary class="px-3 py-2.5 flex items-center justify-between text-[11px] font-bold text-slate-600 cursor-pointer">
-                    <span>✏️ Ghi triệu chứng bệnh / Sửa thông tin ô</span>
+                    <span>✏️ Sửa ngày đẻ / ghi chú / xóa ô</span>
                     <span>▾</span>
                 </summary>
                 <div class="px-3 pb-3 pt-1 space-y-2.5 border-t border-slate-200">
                     <div>
-                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Triệu chứng / Việc cần theo dõi</label>
+                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Ngày đẻ / bắt đầu nuôi (để tính ngày tuổi)</label>
+                        <input type="date" id="penEditStartDate" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800" />
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-500 mb-1">Ghi chú thêm</label>
                         <input type="text" id="penEditIssue" placeholder="VD: 2 con ho, tiêu chảy, bỏ ăn..." class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800" />
                     </div>
                     <div class="grid grid-cols-2 gap-2">
@@ -1073,13 +1245,13 @@
                             <input type="number" id="penEditCapacity" min="0" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800" />
                         </div>
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Đợt / Ghi chú</label>
+                            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Đợt / Mã lô</label>
                             <input type="text" id="penEditBatch" placeholder="VD: Đợt T12" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800" />
                         </div>
                     </div>
                     <div class="flex items-center gap-2 pt-1">
                         <button type="button" onclick="deleteActivePen()" class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-bold">Xóa ô</button>
-                        <button type="button" onclick="savePenMeta()" class="flex-1 py-2 rounded-xl bg-slate-800 text-white text-[11px] font-bold">Lưu ghi chú ô</button>
+                        <button type="button" onclick="savePenMeta()" class="flex-1 py-2 rounded-xl bg-slate-800 text-white text-[11px] font-bold">Lưu thông tin ô</button>
                     </div>
                 </div>
             </details>
@@ -1206,10 +1378,12 @@
                 <div>
                     <label class="block text-[11px] font-semibold text-emerald-700 mb-1">2. Chuyển sang Khu Lợn thịt</label>
                     <input type="number" id="splitMeatQty" min="0" value="0" oninput="updateSplitLitterCheck()" class="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/40 text-sm font-bold text-slate-800" />
+                    <select id="splitMeatPenId" class="mt-1.5 px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-[11px] font-semibold text-slate-700"></select>
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold text-blue-700 mb-1">3. Giữ nuôi Khu Hậu bị (2 máu)</label>
                     <input type="number" id="splitGiltQty" min="0" value="0" oninput="updateSplitLitterCheck()" class="px-3 py-2 rounded-xl border border-blue-200 bg-blue-50/40 text-sm font-bold text-slate-800" />
+                    <select id="splitGiltPenId" class="mt-1.5 px-2.5 py-2 rounded-xl border border-blue-200 bg-white text-[11px] font-semibold text-slate-700"></select>
                 </div>
             </div>
             <p id="splitLitterCheckText" class="text-[11px] font-bold text-slate-600"></p>
@@ -1244,9 +1418,9 @@
         </div>
     </div>
 
-    <!-- Modal Xem ảnh hóa đơn -->
-    <div id="imageViewerModal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
-        <img id="imageViewerImg" src="" alt="Hóa đơn" class="max-w-full max-h-[85vh] rounded-xl shadow-2xl" />
+    <!-- Modal Xem ảnh hóa đơn / ảnh chuồng -->
+    <div id="imageViewerModal" class="fixed inset-0 z-[60] hidden bg-black/80 flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
+        <img id="imageViewerImg" src="" alt="Ảnh phóng to" class="max-w-full max-h-[85vh] rounded-xl shadow-2xl" />
     </div>
 
     <!-- Modal Chọn phạm vi xuất Excel -->
@@ -1342,6 +1516,7 @@
             herd: [],
             batches: [],
             pens: [],
+            lowStockAlerts: [],
             inventory: [],
             schedule: [],
             lockedMonths: [],
@@ -1364,7 +1539,7 @@
         window.activeStorageKey = 'quan_ly_trang_trai_db_v1';
 
         function getEmptyDB() {
-            return { finance: [], herd: [], batches: [], pens: [], inventory: [], schedule: [], lockedMonths: [], scheduleRules: null };
+            return { finance: [], herd: [], batches: [], pens: [], lowStockAlerts: [], inventory: [], schedule: [], lockedMonths: [], scheduleRules: null };
         }
         function cloneDefaultScheduleRules() {
             return {
@@ -1381,6 +1556,13 @@
         function todayStr() {
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        function daysDiff(fromIso, toIso) {
+            if (!fromIso || !toIso) return null;
+            const a = new Date(fromIso + 'T00:00:00');
+            const b = new Date(toIso + 'T00:00:00');
+            if (isNaN(a) || isNaN(b)) return null;
+            return Math.floor((b - a) / 86400000);
         }
         function genId(prefix) { return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`; }
         function fmtMoney(n) { return Number(n || 0).toLocaleString('vi-VN') + ' đ'; }
@@ -1422,6 +1604,7 @@
             try {
                 const raw = localStorage.getItem(key);
                 db = raw ? Object.assign(getEmptyDB(), JSON.parse(raw)) : getEmptyDB();
+                if (!Array.isArray(db.lowStockAlerts)) db.lowStockAlerts = [];
             } catch (e) { db = getEmptyDB(); }
         }
         window.loadDBForKey = loadDB;
@@ -1455,12 +1638,100 @@
             });
             const gearBtn = document.getElementById('btnOpenSettings');
             if (gearBtn) {
-                gearBtn.className = tabName === 'settings'
-                    ? 'w-8 h-8 rounded-lg bg-white theme-text text-sm flex items-center justify-center shadow-sm active:scale-95 transition'
-                    : 'w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 text-white text-sm flex items-center justify-center shadow-sm active:scale-95 transition';
+                gearBtn.className = (tabName === 'settings'
+                    ? 'w-8 h-8 rounded-lg bg-white theme-text text-sm flex items-center justify-center shadow-sm active:scale-95 transition money-only'
+                    : 'w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 text-white text-sm flex items-center justify-center shadow-sm active:scale-95 transition money-only');
             }
             window.scrollTo({ top: 0, behavior: 'instant' });
             renderAll();
+        }
+
+        // ==================== MỤC 5: CHẾ ĐỘ ĐI CHUỒNG CHO CÔNG NHÂN ====================
+        function applyWorkerModeUI(enabled) {
+            document.body.classList.toggle('worker-mode', enabled);
+            const btn = document.getElementById('btnWorkerModeHeader');
+            const navGrid = document.getElementById('bottomNavGrid');
+            if (btn) {
+                btn.textContent = enabled ? '✓ Đang đi chuồng' : '👷 Đi chuồng';
+                btn.className = enabled
+                    ? 'px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-900 text-[11px] font-extrabold shadow-sm active:scale-95 transition'
+                    : 'px-2 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold shadow-sm active:scale-95 transition';
+            }
+            if (navGrid) {
+                navGrid.className = enabled
+                    ? 'max-w-lg mx-auto grid grid-cols-3 px-1 py-1.5'
+                    : 'max-w-lg mx-auto grid grid-cols-5 px-1 py-1.5';
+            }
+        }
+        function toggleWorkerMode() {
+            const next = !document.body.classList.contains('worker-mode');
+            applyWorkerModeUI(next);
+            try { localStorage.setItem('quan_ly_trang_trai_worker_mode', next ? '1' : '0'); } catch (e) {}
+            if (next) {
+                switchTab('herd');
+                showToast('Đã bật Chế độ đi chuồng (ẩn tab tiền bạc)');
+            } else {
+                showToast('Đã quay lại chế độ đầy đủ');
+            }
+        }
+
+        // ==================== MỤC 10: BÁO SẮP HẾT CÁM / THUỐC 1 CHẠM ====================
+        function openReportLowStockModal() {
+            syncLowStockChipUI();
+            document.getElementById('customLowStockInput').value = '';
+            document.getElementById('reportLowStockModal').classList.remove('hidden');
+        }
+        function closeReportLowStockModal() {
+            document.getElementById('reportLowStockModal').classList.add('hidden');
+        }
+        function syncLowStockChipUI() {
+            const alerts = Array.isArray(db.lowStockAlerts) ? db.lowStockAlerts : [];
+            document.querySelectorAll('.ls-chip').forEach(btn => {
+                const on = alerts.includes(btn.dataset.ls);
+                btn.className = `ls-chip py-2.5 rounded-xl border-2 text-xs font-bold transition active:scale-95 ${on ? 'bg-rose-600 border-rose-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-700'}`;
+            });
+        }
+        function toggleLowStockAlert(name) {
+            if (!Array.isArray(db.lowStockAlerts)) db.lowStockAlerts = [];
+            const idx = db.lowStockAlerts.indexOf(name);
+            if (idx >= 0) db.lowStockAlerts.splice(idx, 1);
+            else db.lowStockAlerts.push(name);
+            syncLowStockChipUI();
+            saveDB();
+            renderLowStockBanner();
+        }
+        function addCustomLowStockAlert() {
+            const val = document.getElementById('customLowStockInput').value.trim();
+            if (!val) return;
+            if (!Array.isArray(db.lowStockAlerts)) db.lowStockAlerts = [];
+            if (!db.lowStockAlerts.includes(val)) db.lowStockAlerts.push(val);
+            document.getElementById('customLowStockInput').value = '';
+            syncLowStockChipUI();
+            saveDB();
+            renderLowStockBanner();
+            showToast(`Đã báo sắp hết: ${val}`);
+        }
+        function clearAllLowStockAlerts() {
+            db.lowStockAlerts = [];
+            saveDB();
+            renderLowStockBanner();
+            showToast('Đã xóa cảnh báo hết đồ!');
+        }
+        function renderLowStockBanner() {
+            const banner = document.getElementById('lowStockAlertBanner');
+            const chips = document.getElementById('lowStockAlertChips');
+            if (!banner || !chips) return;
+            const list = Array.isArray(db.lowStockAlerts) ? db.lowStockAlerts : [];
+            if (list.length === 0) {
+                banner.classList.add('hidden');
+                return;
+            }
+            banner.classList.remove('hidden');
+            chips.innerHTML = list.map(name => `
+                <button type="button" onclick="toggleLowStockAlert('${name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center gap-1 active:scale-95">
+                    <span>${name}</span><span class="opacity-80">×</span>
+                </button>
+            `).join('');
         }
 
         // ==================== TAB 1: THU CHI ====================
@@ -1794,7 +2065,6 @@
             const areas = { 'Nái': 0, 'Hậu bị': 0, 'Chuồng đẻ': 0, 'Chuồng cai sữa': 0, 'Lợn thịt': 0 };
             let loss = 0, totalLitters = 0, totalLiveBirth = 0, totalPigletDeath = 0;
 
-            // Khi đã có sơ đồ ô chuồng: Tổng đàn = cộng tất cả các ô chuồng -> KHỚP 100% MÃI MÃI
             const pens = Array.isArray(db.pens) ? db.pens : [];
             if (pens.length > 0) {
                 pens.forEach(p => {
@@ -1843,11 +2113,49 @@
             return { areas, total, loss, totalLitters, totalLiveBirth, totalPigletDeath, avgPerLitter, survivalRate };
         }
 
+        // ==================== MỤC 2 & 4: VIỆC CẦN LÀM HÔM NAY + NHẮC TRƯỚC 2 NGÀY ====================
+        function renderTodayTasks() {
+            const listEl = document.getElementById('todayTasksList');
+            if (!listEl) return;
+            const today = todayStr();
+            const items = [];
+
+            // 1. Ô đang bệnh
+            (db.pens || []).filter(p => p.health === 'sick').forEach(p => {
+                const sym = Array.isArray(p.symptoms) && p.symptoms.length ? p.symptoms.join(', ') : (p.issue || 'Cần kiểm tra / tiêm thuốc');
+                items.push(`<button type="button" onclick="openPenDetailModal('${p.id}')" class="w-full text-left p-2 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2 active:scale-[0.99]"><span class="text-rose-800 font-bold truncate">🔴 Ô ${p.name}: ${sym}</span><span class="text-[10px] font-bold text-rose-600 shrink-0">Mở ›</span></button>`);
+            });
+
+            // 2. Nhắc dọn chuồng trước 2 ngày cai sữa (ngày 26–28)
+            (db.pens || []).filter(p => p.type === 'Chuồng đẻ' && p.count > 0 && p.startDate).forEach(p => {
+                const age = daysDiff(p.startDate, today);
+                if (age !== null && age >= 25 && age <= 28) {
+                    const left = 28 - age;
+                    items.push(`<button type="button" onclick="openPenDetailModal('${p.id}')" class="w-full text-left p-2 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2 active:scale-[0.99]"><span class="text-amber-900 font-bold truncate">🧹 Ô ${p.name} ${left > 0 ? `còn ${left} ngày cai sữa` : 'tới ngày cai sữa'} — dọn sát trùng ô cai sữa!</span><span class="text-[10px] font-bold text-amber-700 shrink-0">${age}n</span></button>`);
+                }
+            });
+
+            // 3. Lịch tiêm / công việc đến hạn hôm nay hoặc quá hạn (1 chạm tích xong)
+            (db.schedule || []).filter(s => !s.done && s.date && s.date <= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6).forEach(s => {
+                const overdue = s.date < today;
+                items.push(`<label class="p-2 rounded-xl ${overdue ? 'bg-orange-50 border-orange-200' : 'bg-emerald-50/70 border-emerald-200'} border flex items-center gap-2 cursor-pointer"><input type="checkbox" onchange="toggleSchDone('${s.id}')" class="w-4 h-4 accent-emerald-600 shrink-0" /><span class="text-xs font-bold text-slate-800 flex-1 min-w-0 truncate">${overdue ? '⏰ ' : '💉 '}${s.task}</span><span class="text-[10px] text-slate-500 shrink-0">${fmtDateVN(s.date)}</span></label>`);
+            });
+
+            // 4. Nhắc trước 2 ngày cho lịch chuyển chuồng
+            const in2Days = addDays(today, 2);
+            (db.schedule || []).filter(s => !s.done && s.date > today && s.date <= in2Days && /chuồng|tách|cai sữa|dự sinh/i.test(s.task || '')).slice(0, 3).forEach(s => {
+                items.push(`<div class="p-2 rounded-xl bg-blue-50 border border-blue-200 text-[11px] font-semibold text-blue-900">📌 Sắp tới (${fmtDateVN(s.date)}): ${s.task}</div>`);
+            });
+
+            listEl.innerHTML = items.length > 0 ? items.join('') : '<div class="text-xs text-emerald-700 font-semibold">Hôm nay chưa có việc gấp nào 🎉</div>';
+        }
+
         // ==================== SƠ ĐỒ Ô CHUỒNG 1 CHẠM (TỰ ĐỘNG GHI SỔ) ====================
         function openAddPenModal() {
             document.getElementById('newPenName').value = '';
             document.getElementById('newPenCount').value = '0';
             document.getElementById('newPenCapacity').value = '30';
+            document.getElementById('newPenStartDate').value = todayStr();
             document.getElementById('newPenBatch').value = '';
             document.getElementById('addPenModal').classList.remove('hidden');
             setTimeout(() => document.getElementById('newPenName').focus(), 150);
@@ -1858,11 +2166,14 @@
             const type = document.getElementById('newPenType').value;
             const count = Math.max(0, parseInt(document.getElementById('newPenCount').value, 10) || 0);
             const capacity = Math.max(0, parseInt(document.getElementById('newPenCapacity').value, 10) || 0);
+            const startDate = document.getElementById('newPenStartDate').value || todayStr();
             const batch = document.getElementById('newPenBatch').value.trim();
             if (!name) { showToast('Bạn nhập tên ô chuồng trước nhé (VD: Đẻ A1)!'); return; }
             if (!Array.isArray(db.pens)) db.pens = [];
             db.pens.push({
                 id: genId('pen'), name, type, count, capacity, batch,
+                startDate, cleanStatus: count === 0 ? 'dirty' : 'clean',
+                symptoms: [], feedLog: {}, photo: '',
                 health: 'healthy', issue: '', updatedAt: todayStr()
             });
             closeAddPenModal();
@@ -1889,6 +2200,44 @@
             document.getElementById('penDetailTitle').textContent = `Ô ${p.name}`;
             document.getElementById('penDetailSub').textContent = `${p.type}${p.batch ? ' • ' + p.batch : ''}${p.updatedAt ? ' • ' + fmtDateVN(p.updatedAt) : ''}`;
             document.getElementById('penCurrentCountBig').textContent = `${p.count || 0} con`;
+
+            // Mục 1: Số ngày tuổi
+            const ageEl = document.getElementById('penDetailAgeText');
+            const age = p.startDate ? daysDiff(p.startDate, todayStr()) : null;
+            if (age !== null && age >= 0 && (p.count || 0) > 0) {
+                ageEl.textContent = p.type === 'Chuồng đẻ' && age >= 25
+                    ? `⏰ ${age} ngày tuổi (Sắp cai sữa!)`
+                    : `${age} ngày tuổi`;
+                ageEl.className = `text-[11px] font-bold mt-0.5 ${(p.type === 'Chuồng đẻ' && age >= 25) ? 'text-amber-700' : 'text-emerald-700'}`;
+            } else {
+                ageEl.textContent = '';
+            }
+
+            // Mục 6: Trạng thái chuồng trống
+            const cleanBox = document.getElementById('penCleanStatusBox');
+            cleanBox.classList.toggle('hidden', (Number(p.count) || 0) > 0);
+            highlightPenCleanButtons(p.cleanStatus || 'dirty');
+
+            // Mục 3: Triệu chứng bệnh
+            highlightPenSymptomChips(Array.isArray(p.symptoms) ? p.symptoms : []);
+
+            // Mục 7: Cảnh báo mới dùng thuốc
+            updatePenMedWarningUI(p);
+
+            // Mục 8: So sánh bao cám hôm nay vs hôm qua
+            updatePenFeedUI(p);
+
+            // Mục 9: Ảnh ô chuồng
+            const pWrap = document.getElementById('penPhotoPreviewWrap');
+            const pImg = document.getElementById('penPhotoPreview');
+            if (p.photo) {
+                pImg.src = p.photo;
+                pWrap.classList.remove('hidden');
+            } else {
+                pWrap.classList.add('hidden');
+            }
+
+            document.getElementById('penEditStartDate').value = p.startDate || '';
             document.getElementById('penEditCapacity').value = p.capacity || 0;
             document.getElementById('penEditIssue').value = p.issue || '';
             document.getElementById('penEditBatch').value = p.batch || '';
@@ -1920,9 +2269,155 @@
             highlightPenHealthButtons(h);
             saveDB();
             renderPensMap();
+            renderTodayTasks();
             const msg = h === 'sick' ? `🔴 Đã báo ô ${p.name} CÓ BỆNH!` : (h === 'watch' ? `🟡 Đã đánh dấu theo dõi ô ${p.name}` : `🟢 Ô ${p.name} đã khỏe lại`);
             showToast(msg);
         }
+
+        // MỤC 6: Chuồng trống Chờ rửa / Đã sát trùng
+        function highlightPenCleanButtons(st) {
+            document.querySelectorAll('.pen-clean-btn').forEach(btn => {
+                const act = btn.dataset.clean === st;
+                const cls = st === 'clean' ? 'bg-cyan-50 border-cyan-500 text-cyan-800 shadow-sm' : 'bg-amber-50 border-amber-600 text-amber-900 shadow-sm';
+                btn.className = `pen-clean-btn py-2.5 rounded-xl border-2 text-xs font-extrabold transition active:scale-95 ${act ? cls : 'bg-slate-50 border-slate-200 text-slate-500'}`;
+            });
+        }
+        function quickSetPenCleanStatus(st) {
+            const p = (db.pens || []).find(x => x.id === activePenId);
+            if (!p) return;
+            p.cleanStatus = st;
+            p.updatedAt = todayStr();
+            highlightPenCleanButtons(st);
+            saveDB();
+            renderPensMap();
+            showToast(st === 'clean' ? `🧼 Ô ${p.name} đã sạch, đón lợn được!` : `🟤 Ô ${p.name} đang chờ rửa / sát trùng`);
+        }
+
+        // MỤC 3: Nút chọn nhanh triệu chứng
+        function highlightPenSymptomChips(list) {
+            document.querySelectorAll('.sym-chip').forEach(btn => {
+                const act = list.includes(btn.dataset.sym);
+                btn.className = `sym-chip px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition active:scale-95 ${act ? 'bg-rose-600 border-rose-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'}`;
+            });
+        }
+        function togglePenSymptom(sym) {
+            const p = (db.pens || []).find(x => x.id === activePenId);
+            if (!p) return;
+            if (!Array.isArray(p.symptoms)) p.symptoms = [];
+            const idx = p.symptoms.indexOf(sym);
+            if (idx >= 0) p.symptoms.splice(idx, 1);
+            else {
+                p.symptoms.push(sym);
+                if (p.health === 'healthy') {
+                    p.health = 'watch';
+                    highlightPenHealthButtons('watch');
+                }
+                if (sym === 'Đang tiêm thuốc') p.lastMedDate = todayStr();
+            }
+            p.updatedAt = todayStr();
+            highlightPenSymptomChips(p.symptoms);
+            updatePenMedWarningUI(p);
+            saveDB();
+            renderPensMap();
+            renderTodayTasks();
+        }
+
+        // MỤC 7: Nhắc tiêm lại ngày mai & cảnh báo cách ly thuốc
+        function quickScheduleNextShot() {
+            const p = (db.pens || []).find(x => x.id === activePenId);
+            if (!p) return;
+            const tomorrow = addDays(todayStr(), 1);
+            p.lastMedDate = todayStr();
+            if (!Array.isArray(p.symptoms)) p.symptoms = [];
+            if (!p.symptoms.includes('Đang tiêm thuốc')) p.symptoms.push('Đang tiêm thuốc');
+            db.schedule.push({
+                id: genId('sch'),
+                date: tomorrow,
+                task: `Tiêm nhắc lại Ô ${p.name}`,
+                done: false
+            });
+            highlightPenSymptomChips(p.symptoms);
+            updatePenMedWarningUI(p);
+            saveDB();
+            renderAll();
+            showToast(`💉 Đã hẹn tiêm nhắc lại Ô ${p.name} ngày mai (${fmtDateVN(tomorrow)})!`);
+        }
+        function updatePenMedWarningUI(p) {
+            const box = document.getElementById('penMedWarningBox');
+            if (!box) return;
+            if (p.lastMedDate) {
+                const ago = daysDiff(p.lastMedDate, todayStr());
+                if (ago !== null && ago <= 14) {
+                    box.textContent = `⚠️ Mới dùng thuốc cách đây ${ago === 0 ? 'hôm nay' : ago + ' ngày'} (${fmtDateVN(p.lastMedDate)}) — lưu ý thời gian cách ly trước khi xuất bán!`;
+                    box.classList.remove('hidden');
+                    return;
+                }
+            }
+            box.classList.add('hidden');
+        }
+
+        // MỤC 8: Bấm nhanh +1 bao cám hôm nay
+        function quickAddFeedBag(delta) {
+            const p = (db.pens || []).find(x => x.id === activePenId);
+            if (!p) return;
+            const today = todayStr();
+            if (!p.feedLog || typeof p.feedLog !== 'object') p.feedLog = {};
+            const nextVal = Math.max(0, (Number(p.feedLog[today]) || 0) + delta);
+            p.feedLog[today] = nextVal;
+            p.updatedAt = today;
+            updatePenFeedUI(p);
+            saveDB();
+            renderPensMap();
+            if (delta > 0) showToast(`🥣 Ô ${p.name}: hôm nay ${nextVal} bao cám`);
+        }
+        function updatePenFeedUI(p) {
+            const el = document.getElementById('penFeedCompareText');
+            if (!el) return;
+            const today = todayStr();
+            const yest = addDays(today, -1);
+            const tVal = (p.feedLog && Number(p.feedLog[today])) || 0;
+            const yVal = (p.feedLog && Number(p.feedLog[yest])) || 0;
+            const drop = yVal >= 2 && tVal > 0 && tVal <= yVal * 0.6;
+            el.innerHTML = `Hôm nay: <b>${tVal} bao</b> • Hôm qua: <b>${yVal} bao</b>${drop ? ' <span class="text-rose-600 font-extrabold">(Ăn giảm!)</span>' : ''}`;
+        }
+
+        // MỤC 9: Chụp ảnh nhanh gắn lên ô chuồng
+        function handlePenPhotoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            const p = (db.pens || []).find(x => x.id === activePenId);
+            if (!file || !p) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width, h = img.height, maxW = 560;
+                    if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    p.photo = canvas.toDataURL('image/jpeg', 0.5);
+                    p.updatedAt = todayStr();
+                    document.getElementById('penPhotoPreview').src = p.photo;
+                    document.getElementById('penPhotoPreviewWrap').classList.remove('hidden');
+                    saveDB();
+                    renderPensMap();
+                    showToast(`📷 Đã gắn ảnh vào ô ${p.name}!`);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+        function clearPenPhoto() {
+            const p = (db.pens || []).find(x => x.id === activePenId);
+            if (!p) return;
+            p.photo = '';
+            document.getElementById('penPhotoPreviewWrap').classList.add('hidden');
+            saveDB();
+            renderPensMap();
+            showToast('Đã gỡ ảnh khỏi ô');
+        }
+
         function openPenQuickAction(action) {
             const p = (db.pens || []).find(x => x.id === activePenId);
             if (!p) return;
@@ -1972,6 +2467,7 @@
             const date = todayStr();
 
             if (activePenQuickAction === 'add') {
+                if ((Number(p.count) || 0) === 0 && !p.startDate) p.startDate = date;
                 p.count = Math.max(0, (Number(p.count) || 0) + qty);
                 const isBirth = p.type === 'Chuồng đẻ';
                 db.herd.unshift({
@@ -1984,6 +2480,7 @@
                 if ((Number(p.count) || 0) < qty) { showToast(`Ô ${p.name} chỉ còn ${p.count} con thôi!`); return; }
                 const reason = document.getElementById('penQuickReason').value || 'Khác';
                 p.count = Math.max(0, (Number(p.count) || 0) - qty);
+                if (p.count === 0) p.cleanStatus = 'dirty';
                 db.herd.unshift({
                     id: genId('herd'), date, type: 'death',
                     area: p.type, toArea: '', count: qty, deathReason: reason,
@@ -1993,6 +2490,7 @@
             } else if (activePenQuickAction === 'sell') {
                 if ((Number(p.count) || 0) < qty) { showToast(`Ô ${p.name} chỉ còn ${p.count} con thôi!`); return; }
                 p.count = Math.max(0, (Number(p.count) || 0) - qty);
+                if (p.count === 0) p.cleanStatus = 'dirty';
                 db.herd.unshift({
                     id: genId('herd'), date, type: 'sell',
                     area: p.type, toArea: '', count: qty,
@@ -2005,6 +2503,8 @@
                 const dest = (db.pens || []).find(x => x.id === destId);
                 if (!dest) return;
                 p.count = Math.max(0, (Number(p.count) || 0) - qty);
+                if (p.count === 0) p.cleanStatus = 'dirty';
+                if ((Number(dest.count) || 0) === 0) dest.startDate = p.startDate || date;
                 dest.count = Math.max(0, (Number(dest.count) || 0) + qty);
                 dest.updatedAt = date;
                 db.herd.unshift({
@@ -2017,6 +2517,8 @@
 
             p.updatedAt = date;
             document.getElementById('penCurrentCountBig').textContent = `${p.count || 0} con`;
+            document.getElementById('penCleanStatusBox').classList.toggle('hidden', p.count > 0);
+            highlightPenCleanButtons(p.cleanStatus || 'dirty');
             closePenQuickAction();
             saveDB();
             renderAll();
@@ -2024,13 +2526,14 @@
         function savePenMeta() {
             const p = (db.pens || []).find(x => x.id === activePenId);
             if (!p) return;
+            p.startDate = document.getElementById('penEditStartDate').value || '';
             p.capacity = Math.max(0, parseInt(document.getElementById('penEditCapacity').value, 10) || 0);
             p.issue = document.getElementById('penEditIssue').value.trim();
             p.batch = document.getElementById('penEditBatch').value.trim();
             p.updatedAt = todayStr();
             saveDB();
-            renderPensMap();
-            showToast(`Đã lưu ghi chú ô ${p.name}`);
+            renderAll();
+            showToast(`Đã lưu thông tin ô ${p.name}`);
         }
         function deleteActivePen() {
             const p = (db.pens || []).find(x => x.id === activePenId);
@@ -2048,12 +2551,12 @@
             const banner = document.getElementById('penAlertBanner');
             if (!grid || !banner) return;
 
+            const today = todayStr();
             const allPens = Array.isArray(db.pens) ? db.pens : [];
             const sickPens = allPens.filter(p => p.health === 'sick');
             const watchPens = allPens.filter(p => p.health === 'watch');
             const overPens = allPens.filter(p => p.capacity > 0 && p.count > p.capacity);
 
-            // Banner cảnh báo tự động nổi bật trên cùng
             if (sickPens.length > 0 || watchPens.length > 0 || overPens.length > 0) {
                 const lines = [];
                 if (sickPens.length > 0) lines.push(`<div class="text-rose-800">🔴 <b>${sickPens.length} ô CÓ BỆNH:</b> ${sickPens.map(p => p.name + (p.issue ? ` (${p.issue})` : '')).join(', ')}</div>`);
@@ -2083,7 +2586,6 @@
                 return;
             }
 
-            // Đưa ô có bệnh / cần theo dõi lên đầu cho công nhân dễ thấy
             const sorted = [...list].sort((a, b) => {
                 const rank = x => x.health === 'sick' ? 0 : (x.health === 'watch' ? 1 : 2);
                 return rank(a) - rank(b);
@@ -2093,23 +2595,35 @@
                 const isSick = p.health === 'sick';
                 const isWatch = p.health === 'watch';
                 const isOver = p.capacity > 0 && p.count > p.capacity;
+                const isEmpty = (Number(p.count) || 0) === 0;
+                const age = p.startDate ? daysDiff(p.startDate, today) : null;
+                const ageTag = (!isEmpty && age !== null && age >= 0)
+                    ? (p.type === 'Chuồng đẻ' && age >= 25 ? `<span class="text-[10px] font-bold text-amber-700">⏰ ${age}n tuổi</span>` : `<span class="text-[10px] font-semibold text-emerald-700">${age}n tuổi</span>`)
+                    : '';
+                const symText = Array.isArray(p.symptoms) && p.symptoms.length ? p.symptoms.slice(0, 2).join(', ') : (p.issue || '');
+                const feedToday = (p.feedLog && Number(p.feedLog[today])) || 0;
                 const cardCls = isSick
                     ? 'bg-rose-50 border-rose-400 shadow-sm'
-                    : (isWatch ? 'bg-amber-50 border-amber-400 shadow-sm' : 'bg-slate-50 border-emerald-200');
+                    : (isWatch ? 'bg-amber-50 border-amber-400 shadow-sm' : (isEmpty ? (p.cleanStatus === 'clean' ? 'bg-cyan-50/70 border-cyan-300' : 'bg-stone-100 border-stone-300') : 'bg-slate-50 border-emerald-200'));
                 const badge = isSick
                     ? '<span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-bold shrink-0">🔴 Bệnh</span>'
-                    : (isWatch ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[9px] font-bold shrink-0">🟡 T.dõi</span>' : '<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-bold shrink-0">🟢 Khỏe</span>');
+                    : (isWatch ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[9px] font-bold shrink-0">🟡 T.dõi</span>' : (isEmpty ? (p.cleanStatus === 'clean' ? '<span class="px-1.5 py-0.5 rounded-full bg-cyan-200 text-cyan-900 text-[9px] font-bold shrink-0">🧼 Sạch</span>' : '<span class="px-1.5 py-0.5 rounded-full bg-stone-300 text-stone-800 text-[9px] font-bold shrink-0">🟤 Chờ rửa</span>') : '<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-bold shrink-0">🟢 Khỏe</span>'));
+
                 return `
                     <button type="button" onclick="openPenDetailModal('${p.id}')" class="p-3 rounded-2xl border-2 text-left space-y-1.5 active:scale-95 transition ${cardCls}">
                         <div class="flex items-center justify-between gap-1">
-                            <span class="text-sm font-extrabold text-slate-900 truncate">${p.name}</span>
+                            <span class="text-sm font-extrabold text-slate-900 truncate">${p.photo ? '📷 ' : ''}${p.name}</span>
                             ${badge}
                         </div>
                         <div class="flex items-baseline justify-between gap-1">
                             <span class="text-[10px] font-semibold text-slate-500 truncate">${p.type}</span>
                             <span class="text-base font-extrabold ${isOver ? 'text-orange-700' : 'text-slate-800'} shrink-0">${p.count}<span class="text-[10px] font-semibold text-slate-400">${p.capacity > 0 ? '/' + p.capacity : ''}</span></span>
                         </div>
-                        ${p.issue ? `<div class="text-[10px] font-bold ${isSick ? 'text-rose-700' : 'text-amber-800'} truncate">⚠️ ${p.issue}</div>` : (p.batch ? `<div class="text-[10px] text-slate-500 truncate">${p.batch}</div>` : '<div class="text-[10px] text-slate-400">Chạm để chăm</div>')}
+                        <div class="flex items-center justify-between gap-1">
+                            ${ageTag || `<span class="text-[10px] text-slate-400 truncate">${p.batch || 'Chạm để chăm'}</span>`}
+                            ${feedToday > 0 ? `<span class="text-[10px] font-bold text-amber-800 shrink-0">🥣${feedToday}</span>` : ''}
+                        </div>
+                        ${symText ? `<div class="text-[10px] font-bold ${isSick ? 'text-rose-700' : 'text-amber-800'} truncate">⚠️ ${symText}</div>` : ''}
                     </button>
                 `;
             }).join('');
@@ -2128,6 +2642,11 @@
                     count: 0,
                     capacity: 0,
                     batch: batchName,
+                    startDate,
+                    cleanStatus: 'dirty',
+                    symptoms: [],
+                    feedLog: {},
+                    photo: '',
                     health: 'healthy',
                     issue: '',
                     updatedAt: startDate
@@ -2135,6 +2654,7 @@
                 db.pens.push(pen);
             } else {
                 pen.batch = batchName;
+                if (!pen.startDate) pen.startDate = startDate;
                 if (defaultType && !pen.type) pen.type = defaultType;
                 pen.updatedAt = startDate;
             }
@@ -2177,12 +2697,12 @@
             if (!Array.isArray(db.batches)) db.batches = [];
             db.batches.unshift({ id: genId('batch'), name, sowsPlanned: sows, startDate, stage: 'farrowing' });
 
-            // Gắn vào ô có sẵn hoặc tự tạo ô mới trên sơ đồ
             if (penSelVal && penSelVal !== '__new__') {
                 const existingPen = (db.pens || []).find(p => p.id === penSelVal);
                 if (existingPen) {
                     existingPen.batch = name;
                     existingPen.type = 'Chuồng đẻ';
+                    existingPen.startDate = startDate;
                     existingPen.updatedAt = startDate;
                 } else {
                     getOrCreateBatchPen(name, 'Chuồng đẻ', startDate, customPenName);
@@ -2245,8 +2765,8 @@
             const date = document.getElementById('bbDate').value || todayStr();
             if (live <= 0 && stillborn <= 0) { showToast('Nhập số con sống hoặc chết lưu > 0'); return; }
             db.herd.unshift({ id: genId('herd'), date, type: 'birth', area: 'Chuồng đẻ', toArea: '', count: live, litters, stillborn, batchCode: b.name, note: `Ghi nhanh ${litters} ổ` });
-            // Tự cộng số con sống vào ô trên sơ đồ
             const pen = getOrCreateBatchPen(b.name, b.stage === 'weaning' ? 'Chuồng cai sữa' : 'Chuồng đẻ', date);
+            if ((Number(pen.count) || 0) === 0) pen.startDate = date;
             pen.count = Math.max(0, (Number(pen.count) || 0) + live);
             pen.updatedAt = date;
             closeBatchBirthModal(); saveDB(); renderAll();
@@ -2270,10 +2790,10 @@
             const date = document.getElementById('bdDate').value || todayStr();
             const currentArea = b.stage === 'weaning' ? 'Chuồng cai sữa' : 'Chuồng đẻ';
             db.herd.unshift({ id: genId('herd'), date, type: 'death', area: currentArea, toArea: '', count, deathReason: reason, batchCode: b.name, note: `Hao hụt ${b.name}` });
-            // Tự trừ số con chết khỏi ô trên sơ đồ
             const pen = (db.pens || []).find(p => String(p.batch || '').trim() === b.name || String(p.name || '').trim() === b.name);
             if (pen) {
                 pen.count = Math.max(0, (Number(pen.count) || 0) - count);
+                if (pen.count === 0) pen.cleanStatus = 'dirty';
                 pen.updatedAt = date;
             }
             closeBatchDeathModal(); saveDB(); renderAll();
@@ -2284,25 +2804,39 @@
             if (!b) return;
             const st = getBatchStats(b.name);
             if (st.remain <= 0) { showToast('Đợt này chưa có con sống để chuyển chuồng!'); return; }
-            openConfirmModal(`Chuyển toàn bộ ${st.remain} con của "${b.name}" từ Chuồng đẻ sang Chuồng cai sữa?`, () => {
-                const date = todayStr();
-                db.herd.unshift({ id: genId('herd'), date, type: 'move', area: 'Chuồng đẻ', toArea: 'Chuồng cai sữa', count: st.remain, batchCode: b.name, note: `Cai sữa ${b.name}` });
-                b.stage = 'weaning'; b.weanDate = date;
-                // Tự chuyển ô trên sơ đồ sang nhóm Chuồng cai sữa
-                const pen = getOrCreateBatchPen(b.name, 'Chuồng cai sữa', date);
+            const date = todayStr();
+            b.stage = 'weaning';
+            db.herd.unshift({
+                id: genId('herd'), date, type: 'move',
+                area: 'Chuồng đẻ', toArea: 'Chuồng cai sữa',
+                count: st.remain, batchCode: b.name, note: `Chuyển cả đợt ${b.name} sang Chuồng cai sữa`
+            });
+            const pen = (db.pens || []).find(p => String(p.batch || '').trim() === b.name || String(p.name || '').trim() === b.name);
+            if (pen) {
                 pen.type = 'Chuồng cai sữa';
-                pen.count = st.remain;
                 pen.updatedAt = date;
-                saveDB(); renderAll(); showToast(`Đã chuyển ${st.remain} con sang Chuồng cai sữa!`);
-            });
+            }
+            saveDB(); renderAll();
+            showToast(`Đã chuyển ${b.name} (${st.remain} con) sang Chuồng cai sữa!`);
         }
-        function deleteBatch(batchId) {
-            const b = (db.batches || []).find(x => x.id === batchId);
-            if (!b) return;
-            openConfirmModal(`Xóa thẻ "${b.name}"? (Nhật ký cũ vẫn được giữ an toàn)`, () => {
-                db.batches = (db.batches || []).filter(x => x.id !== batchId);
-                saveDB(); renderAll(); showToast('Đã xóa thẻ đợt');
+        function renderOwnerQuickBoard() {
+            const sickEl = document.getElementById('qbSickCount');
+            if (!sickEl) return;
+            const today = todayStr();
+            const sickCount = (db.pens || []).filter(p => p.health === 'sick').length;
+            const dueSch = (db.schedule || []).filter(s => !s.done && s.date && s.date <= today).length;
+            const lowStock = calcInventoryStock().filter(it => it.qty <= it.minAlert).length;
+            let totalRecv = 0;
+            (db.finance || []).forEach(x => {
+                if (x.type === 'income' && x.paymentMethod === 'Công nợ') {
+                    totalRecv += Math.max(0, (Number(x.total) || 0) - (Number(x.paidAmount) || 0));
+                }
             });
+            sickEl.textContent = sickCount;
+            document.getElementById('qbTaskCount').textContent = sickCount + dueSch;
+            document.getElementById('qbLowInvCount').textContent = lowStock;
+            const shortDebt = totalRecv >= 1000000 ? (totalRecv / 1000000).toFixed(1).replace(/\.0$/, '') + 'tr' : fmtMoney(totalRecv);
+            document.getElementById('qbDebtShort').textContent = shortDebt;
         }
         function renderActiveBatches() {
             const el = document.getElementById('activeBatchesContainer');
@@ -2322,6 +2856,8 @@
                     ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">✓ Hoàn thành</span>'
                     : (isWean ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Chuồng cai sữa</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Chuồng đẻ</span>');
                 const pctSows = Math.min(100, Math.round((st.litters / Math.max(1, b.sowsPlanned)) * 100));
+                const topReasonEntry = Object.entries(st.reasonCounts || {}).sort((a, b) => b[1] - a[1])[0];
+                const topReasonHtml = topReasonEntry ? `<div class="text-[10px] font-semibold text-rose-700">Hay gặp: <b>${topReasonEntry[0]} (${topReasonEntry[1]} con)</b></div>` : '';
                 const safeName = b.name.replace(/'/g, "\\'");
                 return `
                     <div class="p-3 rounded-xl bg-slate-50 border ${isWean ? 'border-blue-200' : 'border-emerald-200'} space-y-2">
@@ -2330,8 +2866,9 @@
                                 <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5 flex-wrap"><span>${b.name}</span> ${badge}</div>
                                 <div class="text-[10px] text-slate-500 mt-0.5">Bắt đầu: ${fmtDateVN(b.startDate)} • Đã đẻ: <b>${st.litters}/${b.sowsPlanned} nái</b></div>
                             </div>
-                            <button type="button" onclick="deleteBatch('${b.id}')" class="text-[10px] font-semibold text-slate-400 hover:text-rose-500 shrink-0">Xóa</button>
+                            <button type="button" onclick="deleteBatch('${b.id}')" class="owner-only text-[10px] font-semibold text-slate-400 hover:text-rose-500 shrink-0">Xóa</button>
                         </div>
+                        ${topReasonHtml}
                         ${!isWean ? `<div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${pctSows}%"></div></div>` : ''}
                         <div class="grid grid-cols-4 gap-1 text-center text-[10px]">
                             <div class="bg-white rounded-lg p-1.5 border border-slate-200/70"><div class="text-slate-400">Còn lại</div><div class="font-extrabold theme-text text-xs">${st.remain}</div></div>
@@ -2359,6 +2896,25 @@
             document.getElementById('splitMeatQty').value = String(activeSplitRemain);
             document.getElementById('splitGiltQty').value = '0';
             document.getElementById('splitLitterInfo').innerHTML = `Lô: <b>${batchCode}</b> • Còn lại chưa chia: <b class="theme-text">${activeSplitRemain} con</b>`;
+
+            // Gợi ý sẵn ô Lợn thịt và ô Hậu bị đích (chọn ô có sẵn hoặc tự tạo ô mới theo đợt)
+            const allPens = Array.isArray(db.pens) ? db.pens : [];
+            const meatPens = allPens.filter(p => p.type === 'Lợn thịt');
+            const giltPens = allPens.filter(p => p.type === 'Hậu bị');
+
+            const meatSel = document.getElementById('splitMeatPenId');
+            if (meatSel) {
+                meatSel.innerHTML = `<option value="__new__">+ Tự tạo ô mới: Thịt - ${batchCode}</option>` +
+                    meatPens.map(p => `<option value="${p.id}">Cộng vào Ô ${p.name} (đang có ${p.count || 0} con)</option>`).join('');
+                if (meatPens.length > 0) meatSel.value = meatPens[0].id;
+            }
+            const giltSel = document.getElementById('splitGiltPenId');
+            if (giltSel) {
+                giltSel.innerHTML = `<option value="__new__">+ Tự tạo ô mới: Hậu bị - ${batchCode}</option>` +
+                    giltPens.map(p => `<option value="${p.id}">Cộng vào Ô ${p.name} (đang có ${p.count || 0} con)</option>`).join('');
+                if (giltPens.length > 0) giltSel.value = giltPens[0].id;
+            }
+
             updateSplitLitterCheck();
             document.getElementById('splitLitterModal').classList.remove('hidden');
         }
@@ -2384,22 +2940,74 @@
             const code = activeSplitBatch;
             const bObj = (db.batches || []).find(x => x.name === code);
             const fromArea = (bObj && bObj.stage === 'weaning') ? 'Chuồng cai sữa' : 'Chuồng đẻ';
-            if (sell > 0) db.herd.unshift({ id: genId('herd'), date, type: 'sell', area: fromArea, toArea: '', count: sell, batchCode: code, note: `Xuất bán cai sữa từ lô ${code}` });
-            if (meat > 0) db.herd.unshift({ id: genId('herd'), date, type: 'move', area: fromArea, toArea: 'Lợn thịt', count: meat, batchCode: code, note: `Chuyển thịt từ lô ${code}` });
-            if (gilt > 0) db.herd.unshift({ id: genId('herd'), date, type: 'move', area: fromArea, toArea: 'Hậu bị', count: gilt, batchCode: code, note: `Hậu bị 2 máu từ lô ${code}` });
-            // Tự trừ số con đã xuất/chia khỏi ô của đợt trên sơ đồ
-            const pen = (db.pens || []).find(p => String(p.batch || '').trim() === code || String(p.name || '').trim() === code);
-            if (pen) {
-                pen.count = Math.max(0, (Number(pen.count) || 0) - sum);
-                pen.updatedAt = date;
+            if (!Array.isArray(db.pens)) db.pens = [];
+
+            const addedNotes = [];
+            if (sell > 0) {
+                db.herd.unshift({ id: genId('herd'), date, type: 'sell', area: fromArea, toArea: '', count: sell, batchCode: code, note: `Xuất bán cai sữa từ lô ${code}` });
+                addedNotes.push(`Bán ${sell}`);
+            }
+
+            // Hàm nhỏ cộng số con vào ô đích có sẵn hoặc tự tạo ô mới trên sơ đồ
+            const addToDestPen = (qty, targetType, selId, newPrefix, noteLabel) => {
+                const chosenId = document.getElementById(selId)?.value || '__new__';
+                let destPen = chosenId !== '__new__' ? db.pens.find(p => p.id === chosenId) : null;
+                if (!destPen) {
+                    const newName = `${newPrefix} - ${code}`;
+                    destPen = db.pens.find(p => p.type === targetType && String(p.name || '').trim() === newName);
+                }
+                if (!destPen) {
+                    const newName = `${newPrefix} - ${code}`;
+                    destPen = {
+                        id: genId('pen'),
+                        name: newName,
+                        type: targetType,
+                        count: 0,
+                        capacity: 0,
+                        batch: code,
+                        startDate: date,
+                        cleanStatus: 'clean',
+                        symptoms: [],
+                        feedLog: {},
+                        photo: '',
+                        health: 'healthy',
+                        issue: '',
+                        updatedAt: date
+                    };
+                    db.pens.push(destPen);
+                }
+                if ((Number(destPen.count) || 0) === 0) destPen.startDate = date;
+                destPen.count = Math.max(0, (Number(destPen.count) || 0) + qty);
+                destPen.cleanStatus = 'clean';
+                destPen.updatedAt = date;
+                db.herd.unshift({ id: genId('herd'), date, type: 'move', area: fromArea, toArea: targetType, count: qty, batchCode: code, note: `${noteLabel} từ lô ${code} → Ô ${destPen.name}` });
+                addedNotes.push(`Ô ${destPen.name} +${qty}`);
+            };
+
+            // Tìm đúng ô nguồn (ưu tiên ô trùng khu nguồn fromArea để không bao giờ trừ nhầm ô đích)
+            const sourcePen = db.pens.find(p => p.type === fromArea && (String(p.batch || '').trim() === code || String(p.name || '').trim() === code))
+                || db.pens.find(p => (String(p.name || '').trim() === code) && p.type !== 'Lợn thịt' && p.type !== 'Hậu bị');
+
+            if (meat > 0) addToDestPen(meat, 'Lợn thịt', 'splitMeatPenId', 'Thịt', 'Chuyển thịt');
+            if (gilt > 0) addToDestPen(gilt, 'Hậu bị', 'splitGiltPenId', 'Hậu bị', 'Hậu bị 2 máu');
+
+            if (sourcePen) {
+                sourcePen.count = Math.max(0, (Number(sourcePen.count) || 0) - sum);
+                if (sourcePen.count === 0) sourcePen.cleanStatus = 'dirty';
+                sourcePen.updatedAt = date;
             }
             if (bObj && sum >= activeSplitRemain) bObj.stage = 'done';
-            closeSplitLitterModal(); saveDB(); renderAll(); showToast(`Đã chia đàn lô ${code}!`);
+            closeSplitLitterModal(); saveDB(); renderAll();
+            showToast(`Đã chia lô ${code}: ${addedNotes.join(' • ')}`);
         }
 
         function renderHerd() {
             const { areas, total, loss } = calcHerdByArea();
             const labels = { birth: '+ Mới đẻ', buy: '+ Mua/Nhập', sell: '- Bán lợn', death: '- Chết/Loại', move: '⇄ Chuyển ô' };
+
+            renderOwnerQuickBoard();
+            renderLowStockBanner();
+            renderTodayTasks();
 
             document.getElementById('herdTotalCount').textContent = `${total} con`;
             document.getElementById('herdLossCount').textContent = `${loss} con`;
@@ -2440,13 +3048,18 @@
                             <div class="font-bold text-slate-800">${labels[item.type] || item.type}: ${item.count} con (${item.type === 'move' ? `${item.area} → ${item.toArea}` : item.area})</div>
                             <div class="text-[11px] text-slate-500">${fmtDateVN(item.date)}${extras.length ? ' • ' + extras.join(' • ') : ''}</div>
                         </div>
-                        <button type="button" onclick="deleteHerd('${item.id}')" class="text-[10px] font-semibold text-rose-500 shrink-0">Xóa</button>
+                        <button type="button" onclick="deleteHerd('${item.id}')" class="owner-only text-[10px] font-semibold text-rose-500 shrink-0">Xóa</button>
                     </div>
                 `;
             }).join('');
         }
 
         // ==================== TAB 3: KHO ====================
+        function toggleInvSellFields() {
+            const t = document.getElementById('invType').value;
+            const box = document.getElementById('invSellFieldsBox');
+            if (box) box.classList.toggle('hidden', t !== 'sell');
+        }
         function toggleInvCustomUnit() {
             const sel = document.getElementById('invUnit').value;
             const customInput = document.getElementById('invCustomUnit');
@@ -2466,6 +3079,35 @@
             const minAlert = parseFloat(document.getElementById('invMinAlert').value);
             const expiry = document.getElementById('invExpiry').value || '';
             if (!name || qty <= 0) { showToast('Vui lòng nhập tên vật tư và số lượng > 0'); return; }
+
+            if (type === 'sell') {
+                const customer = (document.getElementById('invSellCustomer').value || '').trim() || 'Khách lẻ';
+                const payMethod = document.getElementById('invSellPayment').value || 'Tiền mặt';
+                const sellPriceInput = parseFloat(document.getElementById('invSellPrice').value);
+                const sellPrice = (!isNaN(sellPriceInput) && sellPriceInput > 0) ? sellPriceInput : price;
+                const stockMatch = calcInventoryStock().find(it => it.name.toLowerCase() === name.toLowerCase() && it.unit === unit);
+                const costUnit = stockMatch && stockMatch.price > 0 ? stockMatch.price : price;
+                const totalSale = qty * sellPrice;
+                const totalCost = qty * costUnit;
+                const invId = genId('inv');
+                db.inventory.unshift({ id: invId, date, type: 'out', isSale: true, customer, group, name, qty, unit, price: costUnit, sellPrice, kgPerUnit: kgPerUnit > 0 ? kgPerUnit : null, minAlert: isNaN(minAlert) ? 5 : minAlert, expiry });
+                db.finance.unshift({
+                    id: genId('fin'), type: 'income', date,
+                    area: 'Bán lẻ cám & thuốc', category: 'Bán cám / Thuốc thú y',
+                    customer, note: `Bán ${qty} ${unit} ${name} - ${customer}`,
+                    qty, unit, price: sellPrice, total: totalSale, costTotal: totalCost,
+                    paymentMethod: payMethod, paidAmount: payMethod === 'Công nợ' ? 0 : totalSale,
+                    payments: [], linkedInvId: invId, createdAt: new Date().toISOString()
+                });
+                document.getElementById('invSellCustomer').value = '';
+                document.getElementById('invSellPrice').value = '';
+                document.getElementById('invName').value = '';
+                document.getElementById('invQty').value = '1';
+                saveDB(); renderAll();
+                showToast(`Đã bán ${qty} ${unit} ${name} cho ${customer}!`);
+                return;
+            }
+
             db.inventory.unshift({ id: genId('inv'), date, type, group, name, qty, unit, price, kgPerUnit: kgPerUnit > 0 ? kgPerUnit : null, minAlert: isNaN(minAlert) ? 5 : minAlert, expiry });
             document.getElementById('invName').value = '';
             document.getElementById('invQty').value = '1';
@@ -2502,10 +3144,10 @@
             document.getElementById('invHistoryContainer').innerHTML = db.inventory.length === 0 ? 'Chưa có phiếu nhập/xuất nào.' : db.inventory.map(item => `
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                        <div class="font-bold text-slate-800 truncate">${item.type === 'in' ? '+ Nhập' : '- Xuất'}: ${item.name} (${item.qty} ${item.unit})</div>
+                        <div class="font-bold text-slate-800 truncate">${item.type === 'in' ? '+ Nhập' : (item.isSale ? `💰 Bán (${item.customer || 'Khách'})` : '- Xuất trại')}: ${item.name} (${item.qty} ${item.unit})</div>
                         <div class="text-[10px] text-slate-500">${fmtDateVN(item.date)} • ${item.group || 'Cám'}${item.kgPerUnit ? ` • ${item.kgPerUnit}kg/đv` : ''}</div>
                     </div>
-                    <button type="button" onclick="deleteInventory('${item.id}')" class="text-[10px] font-semibold text-rose-500 shrink-0">Xóa</button>
+                    <button type="button" onclick="deleteInventory('${item.id}')" class="owner-only text-[10px] font-semibold text-rose-500 shrink-0">Xóa</button>
                 </div>
             `).join('');
         }
@@ -2661,6 +3303,42 @@
             });
             document.getElementById('repCashBalance').textContent = fmtMoney(cashBal);
             document.getElementById('repBankBalance').textContent = fmtMoney(bankBal);
+
+            // Tách bạch 2 mảng Lãi: Nuôi lợn vs. Bán cám & thuốc
+            let farmInc = 0, farmExp = 0, retailInc = 0, retailCost = 0;
+            list.forEach(x => {
+                if (x.type === 'transfer') return;
+                if (x.category === 'Bán cám / Thuốc thú y' || x.area === 'Bán lẻ cám & thuốc') {
+                    if (x.type === 'income') { retailInc += Number(x.total || 0); retailCost += Number(x.costTotal || 0); }
+                    else retailCost += Number(x.total || 0);
+                } else {
+                    if (x.type === 'income') farmInc += Number(x.total || 0);
+                    else farmExp += Number(x.total || 0);
+                }
+            });
+            const farmPnl = farmInc - farmExp;
+            const retailPnl = retailInc - retailCost;
+            const fpEl = document.getElementById('repFarmProfit');
+            if (fpEl) { fpEl.textContent = fmtMoney(farmPnl); fpEl.className = `text-sm font-extrabold mt-0.5 ${farmPnl >= 0 ? 'text-emerald-700' : 'text-rose-600'}`; }
+            const rpEl = document.getElementById('repRetailProfit');
+            if (rpEl) { rpEl.textContent = fmtMoney(retailPnl); rpEl.className = `text-sm font-extrabold mt-0.5 ${retailPnl >= 0 ? 'text-indigo-700' : 'text-rose-600'}`; }
+
+            // Gom công nợ phải thu theo từng tên khách
+            const custDebtMap = {};
+            db.finance.forEach(x => {
+                if (x.type !== 'income' || x.paymentMethod !== 'Công nợ') return;
+                const rem = Math.max(0, (Number(x.total) || 0) - (Number(x.paidAmount) || 0));
+                if (rem <= 0) return;
+                const key = (x.customer || x.note || 'Khách lẻ').trim();
+                custDebtMap[key] = (custDebtMap[key] || 0) + rem;
+            });
+            const custRows = Object.entries(custDebtMap).sort((a, b) => b[1] - a[1]);
+            const custEl = document.getElementById('repDebtByCustomer');
+            if (custEl) {
+                custEl.innerHTML = custRows.length === 0
+                    ? 'Chưa có công nợ khách mua hàng.'
+                    : custRows.map(([name, amt]) => `<div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-2"><span class="font-bold text-slate-800 truncate">👤 ${name}</span><span class="font-extrabold text-amber-800 shrink-0">${fmtMoney(amt)}</span></div>`).join('');
+            }
 
             const areaMap = {};
             list.forEach(x => {
@@ -3053,8 +3731,10 @@
             el.classList.remove('hidden');
         }
         function clearOldImagesConfirm() {
-            openConfirmModal('Xóa toàn bộ ảnh hóa đơn đính kèm để giải phóng dung lượng (giữ nguyên 100% số tiền và chữ)?', () => {
-                let count = 0; db.finance.forEach(x => { if (x.image) { x.image = ''; count++; } });
+            openConfirmModal('Xóa toàn bộ ảnh hóa đơn & ảnh ô chuồng để giải phóng dung lượng (giữ nguyên 100% số tiền và chữ)?', () => {
+                let count = 0;
+                db.finance.forEach(x => { if (x.image) { x.image = ''; count++; } });
+                (db.pens || []).forEach(p => { if (p.photo) { p.photo = ''; count++; } });
                 saveDB(); renderAll(); showToast(`Đã dọn ${count} ảnh cũ, giữ nguyên toàn bộ sổ!`);
             });
         }
@@ -3126,7 +3806,12 @@
         document.getElementById('reportQuarter').value = Math.ceil((now.getMonth() + 1) / 3);
         toggleHerdDestArea();
         loadDB();
-        renderAll();
+        if (localStorage.getItem('quan_ly_trang_trai_worker_mode') === '1') {
+            applyWorkerModeUI(true);
+            switchTab('herd');
+        } else {
+            renderAll();
+        }
         if (localStorage.getItem('quan_ly_trang_trai_pin')) document.getElementById('pinLockScreen').classList.remove('hidden');
     </script>
 
@@ -3160,7 +3845,7 @@
             (Array.isArray(localArr) ? localArr : []).forEach(item => { if (item && item.id && !map.has(item.id)) map.set(item.id, item); });
             return Array.from(map.values());
         }
-        function mergeLockedMonths(localArr, cloudArr) {
+        function mergeUniqueStrings(localArr, cloudArr) {
             return Array.from(new Set([...(Array.isArray(cloudArr) ? cloudArr : []), ...(Array.isArray(localArr) ? localArr : [])]));
         }
         function normalizeCloudPayload(raw) {
@@ -3184,9 +3869,10 @@
                         herd: mergeArrayById(db.herd, cloudData.herd),
                         batches: mergeArrayById(db.batches, cloudData.batches),
                         pens: mergeArrayById(db.pens, cloudData.pens),
+                        lowStockAlerts: mergeUniqueStrings(db.lowStockAlerts, cloudData.lowStockAlerts),
                         inventory: mergeArrayById(db.inventory, cloudData.inventory),
                         schedule: mergeArrayById(db.schedule, cloudData.schedule),
-                        lockedMonths: mergeLockedMonths(db.lockedMonths, cloudData.lockedMonths),
+                        lockedMonths: mergeUniqueStrings(db.lockedMonths, cloudData.lockedMonths),
                         scheduleRules: cloudData.scheduleRules || db.scheduleRules || null
                     };
                     window.saveLocalOnly(); renderAll();
@@ -3262,6 +3948,7 @@
                                 herd: Array.isArray(cloudData.herd) ? cloudData.herd : [],
                                 batches: Array.isArray(cloudData.batches) ? cloudData.batches : [],
                                 pens: Array.isArray(cloudData.pens) ? cloudData.pens : [],
+                                lowStockAlerts: Array.isArray(cloudData.lowStockAlerts) ? cloudData.lowStockAlerts : [],
                                 inventory: Array.isArray(cloudData.inventory) ? cloudData.inventory : [],
                                 schedule: Array.isArray(cloudData.schedule) ? cloudData.schedule : [],
                                 lockedMonths: Array.isArray(cloudData.lockedMonths) ? cloudData.lockedMonths : [],

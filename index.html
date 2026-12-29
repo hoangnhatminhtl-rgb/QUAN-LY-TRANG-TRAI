@@ -1902,127 +1902,6 @@
             }
             const cleanBox = document.getElementById('penCleanStatusBox');
             if (cleanBox) cleanBox.classList.toggle('hidden', (Number(p.count) || 0) > 0);
-        function updatePenQuickActionTitle() {
-            const p = (db.pens || []).find(x => x.id === activePenId); if (!p) return;
-            const isFarrow = p.type === 'Chuồng đẻ', t = isFarrow ? activePenQuickTarget : 'piglet';
-            const titles = isFarrow
-                ? {
-                    add: t === 'sow' ? '+ Chuyển nái mẹ từ chuồng Nái sang' : '+ Cộng lợn con mới đẻ vào ô này',
-                    death: t === 'sow' ? '- Trừ nái mẹ chết / loại bỏ' : '- Trừ lợn con chết / loại bỏ',
-                    sell: t === 'sow' ? '- Trừ nái mẹ xuất bán' : '- Trừ lợn con xuất bán',
-                    move: t === 'sow' ? '⇄ Chuyển nái mẹ sang ô khác' : '⇄ Chuyển lợn con sang ô khác'
-                }
-                : {
-                    add: '+ Thêm lợn mới vào ô này',
-                    death: '- Trừ con chết / loại bỏ',
-                    sell: '- Trừ con xuất bán',
-                    move: '⇄ Chuyển lợn sang ô khác'
-                };
-            document.getElementById('penQuickActionTitle').textContent = titles[activePenQuickAction] || '';
-        }
-        function selectPenQuickTarget(target) {
-            activePenQuickTarget = target === 'sow' ? 'sow' : 'piglet';
-            document.querySelectorAll('.qtarget-btn').forEach(btn => {
-                const act = btn.dataset.qtarget === activePenQuickTarget;
-                btn.className = `qtarget-btn py-2 rounded-xl border-2 text-xs font-extrabold transition active:scale-95 ${act ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-600'}`;
-            });
-            updatePenQuickActionTitle();
-        }
-        function openPenQuickAction(action) {
-            const p = (db.pens || []).find(x => x.id === activePenId); if (!p) return;
-            activePenQuickAction = action;
-            const isFarrow = p.type === 'Chuồng đẻ';
-            const targetBox = document.getElementById('penQuickTargetBox');
-            if (targetBox) targetBox.classList.toggle('hidden', !isFarrow);
-            selectPenQuickTarget('piglet');
-            document.getElementById('penQuickQty').value = action === 'add' ? '1' : ((Number(p.count) || 0) > 0 || (Number(p.sowCount) || 0) > 0 ? '1' : '0');
-            document.getElementById('penQuickDeathReasons').classList.toggle('hidden', action !== 'death');
-            document.getElementById('penQuickMoveTarget').classList.toggle('hidden', action !== 'move');
-            if (action === 'death') selectQuickDeathReason('Đè');
-            if (action === 'move') {
-                const others = (db.pens || []).filter(x => x.id !== p.id), sel = document.getElementById('penQuickDestId');
-                if (others.length === 0) { showToast('Bạn cần tạo thêm 1 ô chuồng khác để chuyển sang!'); return; }
-                sel.innerHTML = others.map(o => `<option value="${o.id}">${o.name} (${o.type} • ${o.count} con)</option>`).join('');
-            }
-            document.getElementById('penQuickActionBox').classList.remove('hidden');
-        }
-        function closePenQuickAction() { activePenQuickAction = ''; activePenQuickTarget = 'piglet'; document.getElementById('penQuickActionBox').classList.add('hidden'); }
-        function adjustQuickActionCount(delta) { const el = document.getElementById('penQuickQty'); el.value = Math.max(1, (parseInt(el.value, 10) || 1) + delta); }
-        function selectQuickDeathReason(reason) {
-            document.getElementById('penQuickReason').value = reason;
-            document.querySelectorAll('.qreason-btn').forEach(btn => { const act = btn.dataset.qreason === reason; btn.className = `qreason-btn px-2.5 py-1.5 rounded-lg border text-[11px] font-bold ${act ? 'bg-rose-600 border-rose-600 text-white' : 'bg-white border-slate-200 text-slate-600'}`; });
-        }
-        function confirmPenQuickAction() {
-            const p = (db.pens || []).find(x => x.id === activePenId); if (!p || !activePenQuickAction) return;
-            const qty = Math.max(1, parseInt(document.getElementById('penQuickQty').value, 10) || 0), date = todayStr();
-            const isFarrow = p.type === 'Chuồng đẻ', isSow = isFarrow && activePenQuickTarget === 'sow';
-            if (activePenQuickAction === 'add') {
-                if (isSow) {
-                    const res = adjustSowsWithNaiPens(qty, date);
-                    if (!res.ok) { showToast(`Chuồng Nái chỉ còn ${res.available} con! Không thể thêm ${qty} nái mẹ.`); return; }
-                    p.sowCount = Math.max(0, (Number(p.sowCount) || 0) + qty);
-                    db.herd.unshift({ id: genId('herd'), date, type: 'move', area: 'Nái', toArea: 'Chuồng đẻ', count: qty, batchCode: p.batch || '', note: `Chuyển ${qty} nái mẹ → Ô ${p.name}` });
-                    showToast(`+${qty} nái mẹ vào ô ${p.name} (đã trừ chuồng Nái)`);
-                } else {
-                    if ((Number(p.count) || 0) === 0 && !p.startDate) p.startDate = date;
-                    p.count = Math.max(0, (Number(p.count) || 0) + qty);
-                    db.herd.unshift({ id: genId('herd'), date, type: isFarrow ? 'birth' : 'buy', area: p.type, toArea: '', count: qty, stillborn: 0, batchCode: p.batch || '', note: `Ô ${p.name}` });
-                    showToast(`+${qty} ${isFarrow ? 'lợn con' : 'con'} vào ô ${p.name} (đã ghi sổ)`);
-                }
-            } else if (activePenQuickAction === 'death') {
-                const reason = document.getElementById('penQuickReason').value || 'Khác';
-                if (isSow) {
-                    if ((Number(p.sowCount) || 0) < qty) { showToast(`Ô ${p.name} chỉ còn ${p.sowCount || 0} nái mẹ!`); return; }
-                    p.sowCount = Math.max(0, (Number(p.sowCount) || 0) - qty);
-                    db.herd.unshift({ id: genId('herd'), date, type: 'death', area: p.type, toArea: '', count: qty, deathReason: reason, batchCode: p.batch || '', note: `Nái mẹ Ô ${p.name}` });
-                    showToast(`-${qty} nái mẹ chết (${reason}) ở ô ${p.name}`);
-                } else {
-                    if ((Number(p.count) || 0) < qty) { showToast(`Ô ${p.name} chỉ còn ${p.count} con thôi!`); return; }
-                    p.count = Math.max(0, (Number(p.count) || 0) - qty); if (p.count === 0 && (Number(p.sowCount) || 0) === 0) p.cleanStatus = 'dirty';
-                    db.herd.unshift({ id: genId('herd'), date, type: 'death', area: p.type, toArea: '', count: qty, deathReason: reason, batchCode: p.batch || '', note: `Ô ${p.name}` });
-                    showToast(`-${qty} con chết (${reason}) ở ô ${p.name}`);
-                }
-            } else if (activePenQuickAction === 'sell') {
-                if (isSow) {
-                    if ((Number(p.sowCount) || 0) < qty) { showToast(`Ô ${p.name} chỉ còn ${p.sowCount || 0} nái mẹ!`); return; }
-                    p.sowCount = Math.max(0, (Number(p.sowCount) || 0) - qty);
-                    db.herd.unshift({ id: genId('herd'), date, type: 'sell', area: p.type, toArea: '', count: qty, batchCode: p.batch || '', note: `Bán nái mẹ từ ô ${p.name}` });
-                    showToast(`Đã bán ${qty} nái mẹ từ ô ${p.name}`);
-                } else {
-                    if ((Number(p.count) || 0) < qty) { showToast(`Ô ${p.name} chỉ còn ${p.count} con thôi!`); return; }
-                    p.count = Math.max(0, (Number(p.count) || 0) - qty); if (p.count === 0 && (Number(p.sowCount) || 0) === 0) p.cleanStatus = 'dirty';
-                    db.herd.unshift({ id: genId('herd'), date, type: 'sell', area: p.type, toArea: '', count: qty, batchCode: p.batch || '', note: `Bán từ ô ${p.name}` });
-                    showToast(`Đã bán ${qty} con từ ô ${p.name}`);
-                }
-            } else if (activePenQuickAction === 'move') {
-                const dest = (db.pens || []).find(x => x.id === document.getElementById('penQuickDestId').value); if (!dest) return;
-                if (isSow) {
-                    if ((Number(p.sowCount) || 0) < qty) { showToast(`Ô ${p.name} chỉ còn ${p.sowCount || 0} nái mẹ!`); return; }
-                    p.sowCount = Math.max(0, (Number(p.sowCount) || 0) - qty);
-                    if (dest.type === 'Chuồng đẻ') dest.sowCount = Math.max(0, (Number(dest.sowCount) || 0) + qty);
-                    else dest.count = Math.max(0, (Number(dest.count) || 0) + qty);
-                    dest.updatedAt = date;
-                    db.herd.unshift({ id: genId('herd'), date, type: 'move', area: p.type, toArea: dest.type, count: qty, batchCode: p.batch || dest.batch || '', note: `Nái mẹ Ô ${p.name} → Ô ${dest.name}` });
-                    showToast(`Đã chuyển ${qty} nái mẹ sang ô ${dest.name}`);
-                } else {
-                    if ((Number(p.count) || 0) < qty) { showToast(`Ô ${p.name} chỉ còn ${p.count} con thôi!`); return; }
-                    p.count = Math.max(0, (Number(p.count) || 0) - qty); if (p.count === 0 && (Number(p.sowCount) || 0) === 0) p.cleanStatus = 'dirty';
-                    if ((Number(dest.count) || 0) === 0) dest.startDate = p.startDate || date;
-                    dest.count = Math.max(0, (Number(dest.count) || 0) + qty); dest.updatedAt = date;
-                    db.herd.unshift({ id: genId('herd'), date, type: 'move', area: p.type, toArea: dest.type, count: qty, batchCode: p.batch || dest.batch || '', note: `Ô ${p.name} → Ô ${dest.name}` });
-                    showToast(`Đã chuyển ${qty} con sang ô ${dest.name}`);
-                }
-            }
-            p.updatedAt = date;
-            const editCountEl = document.getElementById('penEditCount');
-            if (editCountEl) editCountEl.value = Math.max(0, Number(p.count) || 0);
-            document.getElementById('penCurrentCountBig').textContent = isFarrow ? `${p.count || 0} lợn con` : `${p.count || 0} con`;
-            const sowSub = document.getElementById('penCurrentSowSub');
-            if (sowSub && isFarrow) sowSub.textContent = `${p.sowCount || 0} nái mẹ`;
-            const editSowEl = document.getElementById('penEditSowCount');
-            if (editSowEl && isFarrow) editSowEl.value = Math.max(0, Number(p.sowCount) || 0);
-            const cleanBox = document.getElementById('penCleanStatusBox');
-            if (cleanBox) cleanBox.classList.toggle('hidden', (Number(p.count) || 0) > 0 || (Number(p.sowCount) || 0) > 0);
             highlightPenCleanButtons(p.cleanStatus || 'dirty');
             highlightPenHealthButtons(p.health || 'healthy');
             highlightPenSymptomChips(Array.isArray(p.symptoms) ? p.symptoms : []);
@@ -2040,7 +1919,14 @@
             document.getElementById('penDetailModal').classList.remove('hidden');
         }
         function updatePenQuickActionTitle() {
-            closePenQuickAction(); saveDB(); renderAll();
+            const editSowEl = document.getElementById('penEditSowCount');
+            if (editSowEl && isFarrow) editSowEl.value = Math.max(0, Number(p.sowCount) || 0);
+            const cleanBox = document.getElementById('penCleanStatusBox');
+            if (cleanBox) cleanBox.classList.toggle('hidden', (Number(p.count) || 0) > 0 || (Number(p.sowCount) || 0) > 0);
+            highlightPenCleanButtons(p.cleanStatus || 'dirty');
+            closePenQuickAction();
+            saveDB();
+            renderAll();
         }
         function savePenMeta() {
             const p = (db.pens || []).find(x => x.id === activePenId); if (!p) return;

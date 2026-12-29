@@ -794,7 +794,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h2 class="text-sm font-bold text-slate-800">⚙️ Cài đặt &amp; Giao diện</h2>
-                        <span id="appVersionBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">v2.2.4</span>
+                        <span id="appVersionBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">v2.2.5</span>
                     </div>
                     <p class="text-[11px] text-slate-500">Tùy chỉnh màu sắc, cỡ chữ, bảo mật và sao lưu</p>
                 </div>
@@ -830,7 +830,7 @@
                 <button type="button" onclick="openPinSetupModal()" class="w-full py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">🔒 Thiết lập / Tắt mã khóa PIN 4 số</button>
                 <button type="button" onclick="clearOldImagesConfirm()" class="w-full py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">🧹 Dọn ảnh hóa đơn cũ (giữ nguyên sổ)</button>
                 <button type="button" onclick="forceAppUpdate()" class="w-full py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-800 active:scale-95 transition">🔄 Tải bản mới nhất (Cập nhật app)</button>
-                <p id="appVersionText" class="text-[11px] text-center font-semibold text-slate-400">Phiên bản: v2.2.4 • Cập nhật 29/12/2026</p>
+                <p id="appVersionText" class="text-[11px] text-center font-semibold text-slate-400">Phiên bản: v2.2.5 • Cập nhật 29/12/2026</p>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <button type="button" onclick="exportBackupJSON()" class="py-2.5 rounded-xl theme-btn-primary text-xs font-bold">Sao lưu (.json)</button>
                     <label class="py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 text-center cursor-pointer">Khôi phục (.json)<input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" /></label>
@@ -1203,7 +1203,7 @@
     </div>
 
     <script>
-        const APP_VERSION = 'v2.2.4';
+        const APP_VERSION = 'v2.2.5';
         const APP_BUILD_DATE = '29/12/2026';
 
         // Các hàm tiện ích cốt lõi (ngày tháng, ID, định dạng tiền & số)
@@ -2957,7 +2957,13 @@
         import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
         const firebaseConfig = {
-            // Dán cấu hình Firebase của dự án quanlytrangtrai-80a0b vào đây nếu đồng bộ lên GitHub
+            apiKey: "AIzaSyBMnBS9K18yN5I0FdYDAHm0pbbHwzGzx8M",
+            authDomain: "quanlytrangtrai-80a0b.firebaseapp.com",
+            projectId: "quanlytrangtrai-80a0b",
+            storageBucket: "quanlytrangtrai-80a0b.firebasestorage.app",
+            messagingSenderId: "795294905191",
+            appId: "1:795294905191:web:5fd0d396b07c7bf07bf5c2",
+            measurementId: "G-YKJWWNT69B"
         };
         let fbAuth = null, fbDb = null, fbStorage = null, currentUser = null, unsubSnapshot = null, hasPendingSync = false, isApplyingRemote = false;
         function setSyncUI(text, showRetry = false) { const statusEl = document.getElementById('cloudStatusText'), retryEl = document.getElementById('btnRetrySync'); if (statusEl) statusEl.textContent = text; if (retryEl) retryEl.classList.toggle('hidden', !showRetry); }

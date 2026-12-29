@@ -600,7 +600,12 @@
                         <input type="date" id="schDate" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" />
                     </div>
                     <div class="min-w-0">
-                        <input type="text" inputmode="numeric" id="beTaxPerKg" value="0" placeholder="Thuế/phí (đ/kg)" oninput="formatNumInput(this);calcBreakEven()" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800" />
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Loại lịch chăm sóc</label>
+                        <select id="schType" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800">
+                            <option value="single">Việc lẻ 1 ngày</option>
+                            <option value="birth">Theo quy trình Đẻ con</option>
+                            <option value="mating">Theo quy trình Phối giống</option>
+                        </select>
                     </div>
                 </div>
                 <div>
@@ -789,7 +794,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h2 class="text-sm font-bold text-slate-800">⚙️ Cài đặt &amp; Giao diện</h2>
-                        <span id="appVersionBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">v2.2.2</span>
+                        <span id="appVersionBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">v2.2.4</span>
                     </div>
                     <p class="text-[11px] text-slate-500">Tùy chỉnh màu sắc, cỡ chữ, bảo mật và sao lưu</p>
                 </div>
@@ -825,7 +830,7 @@
                 <button type="button" onclick="openPinSetupModal()" class="w-full py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">🔒 Thiết lập / Tắt mã khóa PIN 4 số</button>
                 <button type="button" onclick="clearOldImagesConfirm()" class="w-full py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">🧹 Dọn ảnh hóa đơn cũ (giữ nguyên sổ)</button>
                 <button type="button" onclick="forceAppUpdate()" class="w-full py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-800 active:scale-95 transition">🔄 Tải bản mới nhất (Cập nhật app)</button>
-                <p id="appVersionText" class="text-[11px] text-center font-semibold text-slate-400">Phiên bản: v2.2.2 • Cập nhật 29/12/2026</p>
+                <p id="appVersionText" class="text-[11px] text-center font-semibold text-slate-400">Phiên bản: v2.2.4 • Cập nhật 29/12/2026</p>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <button type="button" onclick="exportBackupJSON()" class="py-2.5 rounded-xl theme-btn-primary text-xs font-bold">Sao lưu (.json)</button>
                     <label class="py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 text-center cursor-pointer">Khôi phục (.json)<input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" /></label>
@@ -1198,8 +1203,51 @@
     </div>
 
     <script>
-        const APP_VERSION = 'v2.2.2';
+        const APP_VERSION = 'v2.2.4';
         const APP_BUILD_DATE = '29/12/2026';
+
+        // Các hàm tiện ích cốt lõi (ngày tháng, ID, định dạng tiền & số)
+        function todayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        function getEmptyDB() {
+            return { finance: [], herd: [], batches: [], pens: [], lowStockAlerts: [], inventory: [], schedule: [], lockedMonths: [], scheduleRules: null };
+        }
+        function genId(prefix = 'id') {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+        function fmtMoney(n) {
+            return `${Math.round(Number(n) || 0).toLocaleString('vi-VN')} đ`;
+        }
+        function parseNum(val) {
+            if (typeof val === 'number') return isNaN(val) ? 0 : val;
+            const s = String(val || '').trim();
+            if (!s) return 0;
+            const normalized = s.replace(/\./g, '').replace(',', '.');
+            const num = parseFloat(normalized);
+            return isNaN(num) ? 0 : num;
+        }
+        function formatNumStr(val) {
+            const num = typeof val === 'number' ? val : parseNum(val);
+            if (!num && num !== 0) return '';
+            const parts = String(num).split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            return parts.length > 1 ? `${parts[0]},${parts[1]}` : parts[0];
+        }
+        function daysDiff(isoFrom, isoTo) {
+            if (!isoFrom || !isoTo) return null;
+            const a = new Date(isoFrom + 'T00:00:00');
+            const b = new Date(isoTo + 'T00:00:00');
+            if (isNaN(a.getTime()) || isNaN(b.getTime())) return null;
+            return Math.round((b - a) / 86400000);
+        }
+        function getActiveScheduleRules() {
+            if (db.scheduleRules && Array.isArray(db.scheduleRules.birth) && Array.isArray(db.scheduleRules.mating)) {
+                return db.scheduleRules;
+            }
+            return DEFAULT_SCHEDULE_RULES;
+        }
 
         const DEFAULT_SCHEDULE_RULES = {
             birth: [
@@ -2428,17 +2476,34 @@
         }
 
         // ==================== TAB 4: LỊCH ====================
-        function addDays(iso, days) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+        function addDays(iso, days) { const base = (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) ? iso : todayStr(); const d = new Date(base + 'T00:00:00'); if (isNaN(d.getTime())) return todayStr(); d.setDate(d.getDate() + (Number(days) || 0)); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
         function saveScheduleEntry() {
-            const date = document.getElementById('schDate').value || todayStr(), type = document.getElementById('schType').value, task = document.getElementById('schTask').value.trim();
-            if (!task) { showToast('Vui lòng nhập tên nái hoặc nội dung'); return; }
-            const rules = getActiveScheduleRules();
-            if (type === 'birth' || type === 'mating') {
-                const steps = (rules[type] || []).slice().sort((a, b) => (Number(a.days) || 0) - (Number(b.days) || 0));
-                if (steps.length === 0) { showToast('Quy trình này đang trống, hãy bấm "Sửa quy trình" để thêm mốc!'); return; }
-                steps.forEach(step => { const text = (step.task || '').trim(); if (text) db.schedule.push({ id: genId('sch'), date: addDays(date, Number(step.days) || 0), task: `${task}: ${text}`, done: false }); });
-            } else db.schedule.push({ id: genId('sch'), date, task, done: false });
-            document.getElementById('schTask').value = ''; saveDB(); renderAll(); showToast('Đã thêm lịch chăm sóc!');
+            try {
+                const dateEl = document.getElementById('schDate'), typeEl = document.getElementById('schType'), taskEl = document.getElementById('schTask');
+                const date = (dateEl && dateEl.value) ? dateEl.value : todayStr();
+                const type = typeEl ? typeEl.value : 'single';
+                const task = taskEl ? taskEl.value.trim() : '';
+                if (!task) { showToast('Vui lòng nhập tên nái hoặc nội dung'); return; }
+                if (!Array.isArray(db.schedule)) db.schedule = [];
+                const rules = getActiveScheduleRules();
+                if (type === 'birth' || type === 'mating') {
+                    const steps = (rules[type] || []).slice().sort((a, b) => (Number(a.days) || 0) - (Number(b.days) || 0));
+                    if (steps.length === 0) { showToast('Quy trình này đang trống, hãy bấm "Sửa quy trình" để thêm mốc!'); return; }
+                    let added = 0;
+                    steps.forEach(step => {
+                        const text = String(step.task || '').trim();
+                        if (text) { db.schedule.push({ id: genId('sch'), date: addDays(date, Number(step.days) || 0), task: `${task}: ${text}`, done: false }); added++; }
+                    });
+                    if (added === 0) { showToast('Quy trình chưa có nội dung công việc hợp lệ!'); return; }
+                } else {
+                    db.schedule.push({ id: genId('sch'), date, task, done: false });
+                }
+                if (taskEl) taskEl.value = '';
+                saveDB(); renderAll(); showToast('Đã thêm lịch chăm sóc!');
+            } catch (err) {
+                console.error('Lỗi tạo lịch:', err);
+                showToast('Lỗi tạo lịch: ' + (err.message || err));
+            }
         }
         function openScheduleRulesModal() {
             const current = getActiveScheduleRules();
@@ -2892,6 +2957,8 @@
         import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
         const firebaseConfig = {
+            // Dán cấu hình Firebase của dự án quanlytrangtrai-80a0b vào đây nếu đồng bộ lên GitHub
+        };
         let fbAuth = null, fbDb = null, fbStorage = null, currentUser = null, unsubSnapshot = null, hasPendingSync = false, isApplyingRemote = false;
         function setSyncUI(text, showRetry = false) { const statusEl = document.getElementById('cloudStatusText'), retryEl = document.getElementById('btnRetrySync'); if (statusEl) statusEl.textContent = text; if (retryEl) retryEl.classList.toggle('hidden', !showRetry); }
         window.uploadImageToCloudStorage = async function (dataUrl, folder = 'images') {

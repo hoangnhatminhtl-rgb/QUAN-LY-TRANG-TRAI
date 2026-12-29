@@ -395,182 +395,8 @@
                 <div id="activeBatchesContainer" class="space-y-2.5 text-xs text-slate-500">Chưa có đợt đẻ nào. Bấm <b>+ Tạo đợt</b> nếu muốn theo dõi cả đợt 30 nái.</div>
             </div>
 
-            <details class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
-                <summary class="px-4 py-3 flex items-center justify-between cursor-pointer">
-                    <span class="text-xs font-bold text-slate-700">📝 Ghi sổ đàn thủ công (ít dùng)</span>
-                    <span class="text-[11px] text-slate-400">Mở ▾</span>
-                </summary>
-                <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-3">
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1.5">Chọn việc cần ghi</label>
-                        <input type="hidden" id="herdType" value="birth" />
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <button type="button" data-htype="birth" onclick="selectHerdType('birth')" class="herd-type-btn py-2 px-1 rounded-xl border text-[11px] font-bold transition">+ Mới đẻ</button>
-                            <button type="button" data-htype="buy" onclick="selectHerdType('buy')" class="herd-type-btn py-2 px-1 rounded-xl border text-[11px] font-bold transition">+ Mua thêm</button>
-                            <button type="button" data-htype="sell" onclick="selectHerdType('sell')" class="herd-type-btn py-2 px-1 rounded-xl border text-[11px] font-bold transition">- Bán lợn</button>
-                            <button type="button" data-htype="death" onclick="selectHerdType('death')" class="herd-type-btn py-2 px-1 rounded-xl border text-[11px] font-bold transition">- Chết / Loại</button>
-                            <button type="button" data-htype="move" onclick="selectHerdType('move')" class="herd-type-btn col-span-2 py-2 px-1 rounded-xl border text-[11px] font-bold transition">⇄ Chuyển sang chuồng khác</button>
-                        </div>
-                    </div>
-                    <p id="herdTypeHint" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 leading-snug"></p>
-                    <div class="min-w-0">
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Ngày ghi</label>
-                        <input type="date" id="herdDate" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" />
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div class="min-w-0">
-                            <label id="herdAreaLabel" class="block text-[11px] font-semibold text-slate-500 mb-1">Tại chuồng / khu</label>
-                            <select id="herdArea" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800">
-                                <option value="Chuồng đẻ">Chuồng đẻ</option>
-                                <option value="Chuồng cai sữa">Chuồng cai sữa</option>
-                                <option value="Nái">Nái</option>
-                                <option value="Hậu bị">Hậu bị</option>
-                                <option value="Lợn thịt">Lợn thịt</option>
-                            </select>
-                        </div>
-                        <div class="min-w-0">
-                            <label id="herdCountLabel" class="block text-[11px] font-semibold text-slate-500 mb-1">Số con sống</label>
-                            <input type="number" id="herdCount" value="1" min="1" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" />
-                        </div>
-                    </div>
-                    <div id="herdBirthExtraBox" class="grid grid-cols-2 gap-2.5 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
-                        <div class="min-w-0">
-                            <label class="block text-[11px] font-semibold text-emerald-900 mb-1">Chết lưu / khi sinh</label>
-                            <input type="number" id="herdStillborn" value="0" min="0" class="px-2.5 py-2 rounded-lg border border-emerald-200 bg-white text-xs font-bold text-slate-800" />
-                        </div>
-                        <div class="min-w-0">
-                            <label class="block text-[11px] font-semibold text-emerald-900 mb-1">Dòng máu (tùy chọn)</label>
-                            <select id="herdBloodline" class="px-2.5 py-2 rounded-lg border border-emerald-200 bg-white text-xs font-bold text-slate-800">
-                                <option value="">-- Chưa chọn --</option>
-                                <option value="2 máu">2 máu (giữ HB)</option>
-                                <option value="3 máu">3 máu (thịt)</option>
-                                <option value="Khác">Khác</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div id="herdDeathReasonBox" class="hidden p-2.5 rounded-xl bg-rose-50/70 border border-rose-200">
-                        <label class="block text-[11px] font-semibold text-rose-900 mb-1">Lý do chết / loại thải</label>
-                        <select id="herdDeathReason" class="px-2.5 py-2 rounded-lg border border-rose-200 bg-white text-xs font-bold text-slate-800">
-                            <option value="Đè">Mẹ đè</option>
-                            <option value="Tiêu chảy">Tiêu chảy</option>
-                            <option value="Còi yếu">Còi yếu</option>
-                            <option value="Hô hấp">Hô hấp / Ho</option>
-                            <option value="Khác">Khác</option>
-                        </select>
-                    </div>
-                    <div id="herdToAreaBox" class="hidden">
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Chuyển sang chuồng / khu</label>
-                        <select id="herdToArea" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800">
-                            <option value="Chuồng cai sữa">Chuồng cai sữa</option>
-                            <option value="Lợn thịt">Lợn thịt</option>
-                            <option value="Hậu bị">Hậu bị</option>
-                            <option value="Nái">Nái</option>
-                            <option value="Chuồng đẻ">Chuồng đẻ</option>
-                        </select>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div class="min-w-0">
-                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Mã lô (VD: LD-T12)</label>
-                            <input type="text" id="herdBatchCode" placeholder="LD-T12" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" />
-                        </div>
-                        <div class="min-w-0">
-                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Ghi chú</label>
-                            <input type="text" id="herdNote" placeholder="Ghi chú thêm..." class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" />
-                        </div>
-                    </div>
-                    <button type="button" onclick="saveHerdEntry()" class="w-full py-3 rounded-xl theme-btn-primary text-sm font-bold shadow-sm transition">Lưu vào sổ đàn</button>
-                </div>
-            </details>
-
-            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/70 space-y-2">
-                <h3 class="text-xs font-bold text-slate-700">📋 Nhật ký đàn lợn (tự động ghi)</h3>
-                <div id="herdListContainer" class="space-y-2 text-xs text-slate-500">Chưa có dữ liệu đàn lợn.</div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 3: KHO ==================== -->
-        <section id="tab-inventory" class="tab-panel space-y-3">
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
-                <h2 class="text-sm font-bold text-slate-800">Nhập / Xuất kho cám &amp; thuốc</h2>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div class="min-w-0">
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Ngày</label>
-                        <input type="date" id="invDate" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" />
-                    </div>
-                    <div class="min-w-0">
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Loại phiếu</label>
-                        <select id="invType" onchange="toggleInvSellFields()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800">
-                            <option value="in">+ Nhập kho</option>
-                            <option value="out">- Xuất dùng (trại nhà)</option>
-                            <option value="sell" class="money-only">💰 Xuất bán cho khách</option>
-                        </select>
-                    </div>
-                </div>
-                <div id="invSellFieldsBox" class="hidden money-only p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
-                    <div class="text-[11px] font-bold text-emerald-900">💰 Thông tin bán lẻ cho khách (tự ghi Doanh thu / Công nợ):</div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="invSellCustomer" placeholder="Tên khách mua (VD: Anh Hùng)" class="px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs text-slate-800" />
-                        <select id="invSellPayment" onchange="toggleInvSellPrepaidBox()" class="px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-bold text-slate-800">
-                            <option value="Tiền mặt">Tiền mặt</option>
-                            <option value="Chuyển khoản">Chuyển khoản</option>
-                            <option value="Công nợ">Ghi nợ (Chưa trả / Trả trước 1 phần)</option>
-                        </select>
-                    </div>
-                    <div id="invSellPrepaidBox" class="hidden">
-                        <label class="block text-[10px] font-semibold text-amber-900 mb-1">Khách trả trước đợt này (đ) — bỏ trống nếu nợ cả đơn</label>
-                        <input type="text" inputmode="numeric" id="invSellPrepaidAmount" placeholder="0" oninput="formatNumInput(this)" class="px-2.5 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-slate-800" />
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-semibold text-emerald-800 mb-1">Giá bán lẻ / đơn vị (đ) — bỏ trống sẽ dùng ô Giá bên dưới</label>
-                        <input type="text" inputmode="numeric" id="invSellPrice" placeholder="VD: 370.000" oninput="formatNumInput(this)" class="px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-bold text-slate-800" />
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nhóm vật tư</label>
-                    <select id="invGroup" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800">
-                        <option value="Cám">Cám / Thức ăn</option>
-                        <option value="Thuốc thú y">Thuốc thú y</option>
-                        <option value="Vắc-xin">Vắc-xin</option>
-                        <option value="Vật tư">Vật tư khác</option>
-                    </select>
-                </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div class="min-w-0">
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tên vật tư</label>
-                        <input type="text" id="invName" list="invNameList" oninput="autoFillInvUnitPrice()" placeholder="VD: Cám thịt số 2" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" />
-                        <datalist id="invNameList"></datalist>
-                    </div>
-                    <div class="min-w-0">
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Số lượng</label>
-                        <input type="number" step="any" id="invQty" value="1" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" />
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div class="min-w-0">
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Đơn vị</label>
-                        <select id="invUnit" onchange="toggleInvCustomUnit()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800">
-                            <option value="Bao">Bao</option>
-                            <option value="kg">kg</option>
-                            <option value="Lọ">Lọ</option>
-                            <option value="Chai">Chai</option>
-                            <option value="Liều">Liều</option>
-                            <option value="Thùng">Thùng</option>
-                            <option value="Gói">Gói</option>
-                            <option value="custom">Khác (tự nhập)...</option>
-                        </select>
-                        <input type="text" id="invCustomUnit" placeholder="Nhập đơn vị khác.." class="hidden mt-2 px-3 py-2 rounded-xl border border-emerald-400 text-sm text-slate-800 focus:outline-none" />
-                    </div>
-                    <div class="min-w-0 money-only">
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Đơn giá nhập vào / đv (đ)</label>
-                        <input type="text" inputmode="numeric" id="invPrice" value="" placeholder="Tự lấy khi chọn tên..." oninput="formatNumInput(this)" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" />
-                    </div>
-                </div>
-                <div class="grid grid-cols-3 gap-2">
-                    <div class="min-w-0"><label class="block text-[11px] font-semibold text-slate-500 mb-1">kg/bao</label><input type="number" step="any" id="invKgPerUnit" placeholder="25" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-800" /></div>
-                    <div class="min-w-0"><label class="block text-[11px] font-semibold text-slate-500 mb-1">Báo hết (≤)</label><input type="number" step="any" id="invMinAlert" value="5" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-800" /></div>
-                    <div class="min-w-0"><label class="block text-[11px] font-semibold text-slate-500 mb-1">HSD</label><input type="date" id="invExpiry" class="px-2 py-2 rounded-xl border border-slate-200 text-[11px] text-slate-800" /></div>
-                </div>
-                <button type="button" onclick="saveInventoryEntry()" class="w-full py-3 rounded-xl theme-btn-primary text-sm font-bold shadow-sm transition">Lưu phiếu kho</button>
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl px-3.5 py-2.5 text-[11px] text-emerald-900">
+                💡 <b>Mẹo cho khớp số 100%:</b> Mọi biến động <i>đẻ, chết, bán, chuyển chuồng</i> bạn chạm thẳng vào <b>Sơ đồ ô chuồng</b> ở trên (hoặc thẻ <b>Đợt đẻ</b>) — app sẽ tự ghi vào nhật ký bên dưới.
             </div>
 
             <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/70 space-y-2">
@@ -794,7 +620,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h2 class="text-sm font-bold text-slate-800">⚙️ Cài đặt &amp; Giao diện</h2>
-                        <span id="appVersionBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">v2.2.8</span>
+                        <span id="appVersionBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">v2.2.9</span>
                     </div>
                     <p class="text-[11px] text-slate-500">Tùy chỉnh màu sắc, cỡ chữ, bảo mật và sao lưu</p>
                 </div>
@@ -830,7 +656,7 @@
                 <button type="button" onclick="openPinSetupModal()" class="w-full py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">🔒 Thiết lập / Tắt mã khóa PIN 4 số</button>
                 <button type="button" onclick="clearOldImagesConfirm()" class="w-full py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">🧹 Dọn ảnh hóa đơn cũ (giữ nguyên sổ)</button>
                 <button type="button" onclick="forceAppUpdate()" class="w-full py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-800 active:scale-95 transition">🔄 Tải bản mới nhất (Cập nhật app)</button>
-                <p id="appVersionText" class="text-[11px] text-center font-semibold text-slate-400">Phiên bản: v2.2.8 • Cập nhật 29/12/2026</p>
+                <p id="appVersionText" class="text-[11px] text-center font-semibold text-slate-400">Phiên bản: v2.2.9 • Cập nhật 29/12/2026</p>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <button type="button" onclick="exportBackupJSON()" class="py-2.5 rounded-xl theme-btn-primary text-xs font-bold">Sao lưu (.json)</button>
                     <label class="py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 text-center cursor-pointer">Khôi phục (.json)<input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" /></label>
@@ -929,15 +755,27 @@
                 <div class="min-w-0"><h3 id="penDetailTitle" class="text-base font-extrabold text-slate-900 truncate">Ô chuồng</h3><p id="penDetailSub" class="text-xs text-slate-500 font-semibold"></p></div>
                 <button type="button" onclick="closePenDetailModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 shrink-0">Đóng</button>
             </div>
-            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                <div><div id="penDetailCountLabel" class="text-xs font-bold text-slate-600">Đang nuôi trong ô</div></div>
-                <div class="text-right shrink-0 space-y-1">
-                    <div class="flex items-center justify-end gap-1.5">
-                        <input type="number" id="penEditCount" min="0" inputmode="numeric" style="width: 78px; min-width: 78px;" class="px-2 py-1 rounded-xl border-2 border-emerald-300 bg-white text-center text-xl font-extrabold theme-text focus:outline-none focus:border-emerald-500" />
-                        <span id="penCurrentCountUnit" class="text-xs font-bold text-slate-600">con</span>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div><div id="penDetailCountLabel" class="text-xs font-bold text-slate-600">Đang nuôi trong ô</div></div>
+                    <div class="text-right shrink-0 space-y-1">
+                        <div class="flex items-center justify-end gap-1.5">
+                            <input type="number" id="penEditCount" min="0" inputmode="numeric" oninput="updatePenLittersAvgPreview()" style="width: 78px; min-width: 78px;" class="px-2 py-1 rounded-xl border-2 border-emerald-300 bg-white text-center text-xl font-extrabold theme-text focus:outline-none focus:border-emerald-500" />
+                            <span id="penCurrentCountUnit" class="text-xs font-bold text-slate-600">con</span>
+                        </div>
+                        <span id="penCurrentCountBig" class="hidden">0 con</span>
+                        <span id="penCurrentSowSub" class="hidden block text-[11px] font-bold text-slate-600">0 nái mẹ</span>
                     </div>
-                    <span id="penCurrentCountBig" class="hidden">0 con</span>
-                    <span id="penCurrentSowSub" class="hidden block text-[11px] font-bold text-slate-600">0 nái mẹ</span>
+                </div>
+                <div id="penLittersRow" class="hidden flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
+                    <div>
+                        <div class="text-xs font-bold text-slate-600">Số ổ đã đẻ</div>
+                        <div id="penLittersAvgPreview" class="text-[11px] font-bold text-emerald-700 mt-0.5">Chưa nhập ổ</div>
+                    </div>
+                    <div class="flex items-center justify-end gap-1.5 shrink-0">
+                        <input type="number" id="penEditLitters" min="0" inputmode="numeric" oninput="updatePenLittersAvgPreview()" style="width: 78px; min-width: 78px;" class="px-2 py-1 rounded-xl border-2 border-slate-300 bg-white text-center text-base font-extrabold text-slate-800 focus:outline-none focus:border-emerald-500" />
+                        <span class="text-xs font-bold text-slate-600 w-[44px] text-left">ổ</span>
+                    </div>
                 </div>
             </div>
             <div id="penCleanStatusBox" class="hidden p-2.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
@@ -1214,7 +1052,7 @@
     </div>
 
     <script>
-        const APP_VERSION = 'v2.2.8';
+        const APP_VERSION = 'v2.2.9';
         const APP_BUILD_DATE = '29/12/2026';
 
         // Các hàm tiện ích cốt lõi (ngày tháng, ID, định dạng tiền & số)
@@ -1575,10 +1413,26 @@
                     document.getElementById('finAutoInv').checked = false;
                 }
                 if (currentEntryType === 'income' && document.getElementById('finAutoHerd').checked) {
-                    const cnt = parseInt(document.getElementById('finAutoHerdCount').value, 10) || 1;
+                    const cnt = Math.max(1, parseInt(document.getElementById('finAutoHerdCount').value, 10) || 1);
+                    const targetArea = area.includes('Nái') ? 'Nái' : (area.includes('Hậu bị') ? 'Hậu bị' : (area.includes('con') ? 'Chuồng cai sữa' : 'Lợn thịt'));
+                    // Trừ thẳng vào ô chuồng tương ứng trên sơ đồ để số tổng luôn khớp 100%
+                    if (Array.isArray(db.pens)) {
+                        const matchPens = db.pens.filter(p => normalizeHerdAreaName(p.type) === targetArea && (Number(p.count) || 0) > 0);
+                        let rem = cnt;
+                        for (const mp of matchPens) {
+                            if (rem <= 0) break;
+                            const take = Math.min(Math.max(0, Number(mp.count) || 0), rem);
+                            if (take > 0) {
+                                mp.count = Math.max(0, (Number(mp.count) || 0) - take);
+                                if (mp.count === 0 && (Number(mp.sowCount) || 0) === 0) mp.cleanStatus = 'dirty';
+                                mp.updatedAt = date;
+                                rem -= take;
+                            }
+                        }
+                    }
                     db.herd.unshift({
                         id: genId('herd'), date, type: 'sell',
-                        area: area.includes('Nái') ? 'Nái' : (area.includes('Hậu bị') ? 'Hậu bị' : (area.includes('con') ? 'Chuồng cai sữa' : 'Lợn thịt')),
+                        area: targetArea, pigRole: targetArea === 'Nái' ? 'sow' : 'piglet',
                         toArea: '', count: cnt, batchCode, note: note || `Bán theo phiếu ${category}`, linkedFinId: entryId
                     });
                     document.getElementById('finAutoHerd').checked = false;
@@ -1713,18 +1567,20 @@
         function normalizeHerdAreaName(a) { return a === 'Lợn con' ? 'Chuồng đẻ' : a; }
         function selectHerdType(type) { const el = document.getElementById('herdType'); if (el) el.value = type; toggleHerdDestArea(); }
         function toggleHerdDestArea() {
-            const type = document.getElementById('herdType').value;
+            const typeEl = document.getElementById('herdType');
+            if (!typeEl) return;
+            const type = typeEl.value;
             const styles = { birth: 'bg-emerald-50 border-emerald-400 text-emerald-800 shadow-sm', buy: 'bg-emerald-50 border-emerald-400 text-emerald-800 shadow-sm', sell: 'bg-amber-50 border-amber-400 text-amber-800 shadow-sm', death: 'bg-rose-50 border-rose-400 text-rose-800 shadow-sm', move: 'bg-blue-50 border-blue-400 text-blue-800 shadow-sm' };
             document.querySelectorAll('.herd-type-btn').forEach(btn => {
                 const isAct = btn.dataset.htype === type, spanCls = btn.dataset.htype === 'move' ? 'col-span-2 ' : '';
                 btn.className = `herd-type-btn ${spanCls}py-2 px-1 rounded-xl border text-[11px] font-bold transition ${isAct ? styles[type] : 'bg-slate-50 border-slate-200 text-slate-600'}`;
             });
-            document.getElementById('herdBirthExtraBox').classList.toggle('hidden', type !== 'birth');
-            document.getElementById('herdDeathReasonBox').classList.toggle('hidden', type !== 'death');
-            document.getElementById('herdToAreaBox').classList.toggle('hidden', type !== 'move');
-            document.getElementById('herdAreaLabel').textContent = type === 'move' ? 'Từ chuồng / khu' : 'Tại chuồng / khu';
-            document.getElementById('herdCountLabel').textContent = type === 'birth' ? 'Số con sống' : 'Số con';
-            if (type === 'birth') document.getElementById('herdArea').value = 'Chuồng đẻ';
+            document.getElementById('herdBirthExtraBox')?.classList.toggle('hidden', type !== 'birth');
+            document.getElementById('herdDeathReasonBox')?.classList.toggle('hidden', type !== 'death');
+            document.getElementById('herdToAreaBox')?.classList.toggle('hidden', type !== 'move');
+            const areaLbl = document.getElementById('herdAreaLabel'); if (areaLbl) areaLbl.textContent = type === 'move' ? 'Từ chuồng / khu' : 'Tại chuồng / khu';
+            const cntLbl = document.getElementById('herdCountLabel'); if (cntLbl) cntLbl.textContent = type === 'birth' ? 'Số con sống' : 'Số con';
+            if (type === 'birth' && document.getElementById('herdArea')) document.getElementById('herdArea').value = 'Chuồng đẻ';
             const hints = { birth: 'Lợn mới đẻ: cộng số con sống vào Chuồng đẻ.', buy: 'Mua thêm lợn: cộng thêm lợn mới mua vào chuồng bạn chọn.', sell: 'Bán lợn: trừ bớt số con đã xuất bán khỏi chuồng/khu đang chọn.', death: 'Chết / Loại: trừ số con bị chết hoặc loại thải và chọn lý do.', move: 'Chuyển chuồng: chuyển lợn từ chuồng này sang chuồng khác (tổng đàn không đổi).' };
             const hintEl = document.getElementById('herdTypeHint'); if (hintEl) hintEl.textContent = hints[type] || '';
         }
@@ -1747,6 +1603,7 @@
             const areas = { 'Nái': 0, 'Hậu bị': 0, 'Chuồng đẻ': 0, 'Chuồng cai sữa': 0, 'Lợn thịt': 0 };
             let loss = 0, totalLitters = 0, totalLiveBirth = 0, totalPigletDeath = 0, farrowSows = 0;
             const pens = Array.isArray(db.pens) ? db.pens : [];
+            const isSowEntry = (it) => it.pigRole === 'sow' || String(it.note || '').toLowerCase().includes('nái mẹ');
             if (pens.length > 0) {
                 pens.forEach(p => {
                     const a = normalizeHerdAreaName(p.type), c = Math.max(0, Number(p.count) || 0);
@@ -1755,17 +1612,28 @@
                 });
                 db.herd.forEach(item => {
                     const c = Number(item.count) || 0, area = normalizeHerdAreaName(item.area);
-                    if (item.type === 'birth') { totalLitters += Number(item.litters || 1); totalLiveBirth += c; }
-                    else if (item.type === 'death') { loss += c; if (area === 'Chuồng đẻ' || area === 'Chuồng cai sữa') totalPigletDeath += c; }
+                    if (item.type === 'birth') {
+                        totalLitters += (item.litters !== undefined ? Number(item.litters) : 1);
+                        totalLiveBirth += c;
+                    } else if (item.type === 'death') {
+                        loss += c;
+                        if ((area === 'Chuồng đẻ' || area === 'Chuồng cai sữa') && !isSowEntry(item)) totalPigletDeath += c;
+                    }
                 });
             } else {
                 db.herd.forEach(item => {
                     const c = Number(item.count) || 0, area = normalizeHerdAreaName(item.area), toArea = normalizeHerdAreaName(item.toArea);
-                    if (item.type === 'birth') { if (areas[area] !== undefined) areas[area] += c; totalLitters += Number(item.litters || 1); totalLiveBirth += c; }
-                    else if (item.type === 'buy') { if (areas[area] !== undefined) areas[area] += c; }
+                    if (item.type === 'birth') {
+                        if (areas[area] !== undefined) areas[area] += c;
+                        totalLitters += (item.litters !== undefined ? Number(item.litters) : 1);
+                        totalLiveBirth += c;
+                    } else if (item.type === 'buy') { if (areas[area] !== undefined) areas[area] += c; }
                     else if (item.type === 'sell') { if (areas[area] !== undefined) areas[area] -= c; }
-                    else if (item.type === 'death') { if (areas[area] !== undefined) areas[area] -= c; loss += c; if (area === 'Chuồng đẻ' || area === 'Chuồng cai sữa') totalPigletDeath += c; }
-                    else if (item.type === 'move') { if (areas[area] !== undefined) areas[area] -= c; if (areas[toArea] !== undefined) areas[toArea] += c; }
+                    else if (item.type === 'death') {
+                        if (areas[area] !== undefined) areas[area] -= c;
+                        loss += c;
+                        if ((area === 'Chuồng đẻ' || area === 'Chuồng cai sữa') && !isSowEntry(item)) totalPigletDeath += c;
+                    } else if (item.type === 'move') { if (areas[area] !== undefined) areas[area] -= c; if (areas[toArea] !== undefined) areas[toArea] += c; }
                 });
             }
             const total = Object.values(areas).reduce((s, v) => s + Math.max(0, v), 0) + farrowSows;
@@ -1878,6 +1746,19 @@
                 if (firstFeed) sel.value = `${firstFeed.name}|${firstFeed.unit}|${firstFeed.price || 0}`;
             }
         }
+        function updatePenLittersAvgPreview() {
+            const avgEl = document.getElementById('penLittersAvgPreview');
+            if (!avgEl) return;
+            const cnt = Math.max(0, parseInt(document.getElementById('penEditCount')?.value, 10) || 0);
+            const litters = Math.max(0, parseInt(document.getElementById('penEditLitters')?.value, 10) || 0);
+            if (litters > 0) {
+                avgEl.textContent = `TB: ${(cnt / litters).toFixed(1)} con/ổ`;
+                avgEl.className = 'text-[11px] font-bold text-emerald-700 mt-0.5';
+            } else {
+                avgEl.textContent = 'Chưa nhập ổ';
+                avgEl.className = 'text-[11px] font-semibold text-slate-400 mt-0.5';
+            }
+        }
         function openPenDetailModal(penId) {
             const p = (db.pens || []).find(x => x.id === penId); if (!p) return;
             activePenId = penId;
@@ -1894,6 +1775,20 @@
             if (sowSub) {
                 sowSub.textContent = `${p.sowCount || 0} nái mẹ`;
                 sowSub.classList.toggle('hidden', !isFarrow);
+            }
+            const littersRow = document.getElementById('penLittersRow');
+            if (littersRow) {
+                littersRow.classList.toggle('hidden', !isFarrow);
+                const littersEl = document.getElementById('penEditLitters');
+                if (littersEl) {
+                    let initLitters = Math.max(0, Number(p.littersCount) || 0);
+                    if (isFarrow && initLitters === 0 && p.batch) {
+                        const batchKey = String(p.batch).trim();
+                        initLitters = (db.herd || []).reduce((sum, it) => (it.type === 'birth' && String(it.batchCode || '').trim() === batchKey) ? sum + (it.litters !== undefined ? Number(it.litters) : 1) : sum, 0);
+                    }
+                    littersEl.value = initLitters;
+                }
+                updatePenLittersAvgPreview();
             }
             const editSowBox = document.getElementById('penEditSowBox');
             if (editSowBox) {
@@ -1996,32 +1891,33 @@
                     const res = adjustSowsWithNaiPens(qty, today);
                     if (!res.ok) { showToast(`Chuồng Nái chỉ còn ${res.available} con! Không thể thêm ${qty} nái mẹ.`); return; }
                     p.sowCount = Math.max(0, (Number(p.sowCount) || 0) + qty);
-                    db.herd.unshift({ id: genId('herd'), date: today, type: 'move', area: 'Nái', toArea: 'Chuồng đẻ', count: qty, batchCode: p.batch || '', note: `Lấy ${qty} nái → Ô ${p.name}` });
+                    db.herd.unshift({ id: genId('herd'), date: today, type: 'move', pigRole: 'sow', area: 'Nái', toArea: 'Chuồng đẻ', count: qty, batchCode: p.batch || '', note: `Lấy ${qty} nái mẹ → Ô ${p.name}` });
                     showToast(`Đã chuyển +${qty} nái mẹ từ chuồng Nái sang Ô ${p.name}`);
                 } else {
                     p.count = Math.max(0, (Number(p.count) || 0) + qty);
-                    db.herd.unshift({ id: genId('herd'), date: today, type: isFarrow ? 'birth' : 'buy', area: p.type, toArea: '', count: qty, batchCode: p.batch || '', note: `Ô ${p.name}` });
+                    // Cộng nhanh ở ô Chuồng đẻ đặt litters: 0 để không đếm nhầm thành +1 ổ đẻ
+                    db.herd.unshift({ id: genId('herd'), date: today, type: isFarrow ? 'birth' : 'buy', pigRole: 'piglet', litters: 0, area: p.type, toArea: '', count: qty, batchCode: p.batch || '', note: `Ô ${p.name}` });
                     showToast(`Đã cộng +${qty} ${isFarrow ? 'lợn con' : 'con'} vào Ô ${p.name}`);
                 }
             } else if (act === 'death') {
                 const reason = document.getElementById('penQuickReason')?.value || 'Khác';
                 if (isSow) {
                     p.sowCount = Math.max(0, (Number(p.sowCount) || 0) - qty);
-                    db.herd.unshift({ id: genId('herd'), date: today, type: 'death', area: p.type, toArea: '', count: qty, deathReason: reason, batchCode: p.batch || '', note: `Nái mẹ - Ô ${p.name}` });
+                    db.herd.unshift({ id: genId('herd'), date: today, type: 'death', pigRole: 'sow', area: p.type, toArea: '', count: qty, deathReason: reason, batchCode: p.batch || '', note: `Nái mẹ - Ô ${p.name}` });
                     showToast(`Đã trừ ${qty} nái mẹ (${reason}) ở Ô ${p.name}`);
                 } else {
                     p.count = Math.max(0, (Number(p.count) || 0) - qty);
-                    db.herd.unshift({ id: genId('herd'), date: today, type: 'death', area: p.type, toArea: '', count: qty, deathReason: reason, batchCode: p.batch || '', note: `Ô ${p.name}` });
+                    db.herd.unshift({ id: genId('herd'), date: today, type: 'death', pigRole: 'piglet', area: p.type, toArea: '', count: qty, deathReason: reason, batchCode: p.batch || '', note: `Ô ${p.name}` });
                     showToast(`Đã trừ ${qty} con (${reason}) ở Ô ${p.name}`);
                 }
             } else if (act === 'sell') {
                 if (isSow) {
                     p.sowCount = Math.max(0, (Number(p.sowCount) || 0) - qty);
-                    db.herd.unshift({ id: genId('herd'), date: today, type: 'sell', area: p.type, toArea: '', count: qty, batchCode: p.batch || '', note: `Bán nái mẹ - Ô ${p.name}` });
+                    db.herd.unshift({ id: genId('herd'), date: today, type: 'sell', pigRole: 'sow', area: p.type, toArea: '', count: qty, batchCode: p.batch || '', note: `Bán nái mẹ - Ô ${p.name}` });
                     showToast(`Đã xuất bán ${qty} nái mẹ ở Ô ${p.name}`);
                 } else {
                     p.count = Math.max(0, (Number(p.count) || 0) - qty);
-                    db.herd.unshift({ id: genId('herd'), date: today, type: 'sell', area: p.type, toArea: '', count: qty, batchCode: p.batch || '', note: `Ô ${p.name}` });
+                    db.herd.unshift({ id: genId('herd'), date: today, type: 'sell', pigRole: 'piglet', area: p.type, toArea: '', count: qty, batchCode: p.batch || '', note: `Ô ${p.name}` });
                     showToast(`Đã xuất bán ${qty} con ở Ô ${p.name}`);
                 }
             } else if (act === 'move') {
@@ -2035,7 +1931,7 @@
                     if (dest.type === 'Chuồng đẻ') dest.sowCount = Math.max(0, (Number(dest.sowCount) || 0) + take);
                     else dest.count = Math.max(0, (Number(dest.count) || 0) + take);
                     dest.cleanStatus = 'clean'; dest.updatedAt = today;
-                    db.herd.unshift({ id: genId('herd'), date: today, type: 'move', area: p.type, toArea: dest.type, count: take, batchCode: p.batch || '', note: `Chuyển ${take} nái mẹ: Ô ${p.name} → Ô ${dest.name}` });
+                    db.herd.unshift({ id: genId('herd'), date: today, type: 'move', pigRole: 'sow', area: p.type, toArea: dest.type, count: take, batchCode: p.batch || '', note: `Chuyển ${take} nái mẹ: Ô ${p.name} → Ô ${dest.name}` });
                     showToast(`Đã chuyển ${take} nái mẹ sang Ô ${dest.name}`);
                 } else {
                     const take = Math.min(Math.max(0, Number(p.count) || 0), qty);
@@ -2043,7 +1939,7 @@
                     p.count = Math.max(0, (Number(p.count) || 0) - take);
                     dest.count = Math.max(0, (Number(dest.count) || 0) + take);
                     dest.cleanStatus = 'clean'; dest.updatedAt = today;
-                    db.herd.unshift({ id: genId('herd'), date: today, type: 'move', area: p.type, toArea: dest.type, count: take, batchCode: p.batch || '', note: `Ô ${p.name} → Ô ${dest.name}` });
+                    db.herd.unshift({ id: genId('herd'), date: today, type: 'move', pigRole: 'piglet', area: p.type, toArea: dest.type, count: take, batchCode: p.batch || '', note: `Ô ${p.name} → Ô ${dest.name}` });
                     showToast(`Đã chuyển ${take} con sang Ô ${dest.name}`);
                 }
             }
@@ -2052,6 +1948,7 @@
             p.updatedAt = today;
             const editCountEl = document.getElementById('penEditCount');
             if (editCountEl) editCountEl.value = Math.max(0, Number(p.count) || 0);
+            updatePenLittersAvgPreview();
             const sowSub = document.getElementById('penCurrentSowSub');
             if (sowSub && isFarrow) sowSub.textContent = `${Math.max(0, Number(p.sowCount) || 0)} nái mẹ`;
             const editSowEl = document.getElementById('penEditSowCount');
@@ -2084,6 +1981,8 @@
                 p.sowCount = newSows;
                 const sowSub = document.getElementById('penCurrentSowSub');
                 if (sowSub) sowSub.textContent = `${p.sowCount} nái mẹ`;
+                const littersEl = document.getElementById('penEditLitters');
+                if (littersEl) p.littersCount = Math.max(0, parseInt(littersEl.value, 10) || 0);
             }
             const editCountEl = document.getElementById('penEditCount');
             if (editCountEl) {
@@ -2324,12 +2223,12 @@
             const penSelVal = document.getElementById('newBatchPenSelect')?.value || '__new__';
             const customPenName = (document.getElementById('newBatchPenName')?.value || '').trim();
             if (!name) { showToast('Hãy nhập tên đợt!'); return; }
+            if (!Array.isArray(db.pens)) db.pens = [];
+            const res = adjustSowsWithNaiPens(sows, startDate);
+            if (!res.ok) { showToast(`Chuồng Nái chỉ còn ${res.available} con! Không đủ ${sows} nái để tạo đợt.`); return; }
             if (!Array.isArray(db.batches)) db.batches = [];
             db.batches.unshift({ id: genId('batch'), name, sowsPlanned: sows, sowsDeducted: sows, startDate, stage: 'farrowing' });
-            if (!Array.isArray(db.pens)) db.pens = [];
-            const naiPen = db.pens.find(p => p.type === 'Nái' && (Number(p.count) || 0) > 0);
-            if (naiPen) { naiPen.count = Math.max(0, (Number(naiPen.count) || 0) - sows); if (naiPen.count === 0) naiPen.cleanStatus = 'dirty'; naiPen.updatedAt = startDate; }
-            db.herd.unshift({ id: genId('herd'), date: startDate, type: 'move', area: 'Nái', toArea: 'Chuồng đẻ', count: sows, batchCode: name, note: `Chuyển ${sows} nái lên chuồng đẻ (${name})` });
+            db.herd.unshift({ id: genId('herd'), date: startDate, type: 'move', pigRole: 'sow', area: 'Nái', toArea: 'Chuồng đẻ', count: sows, batchCode: name, note: `Chuyển ${sows} nái mẹ lên chuồng đẻ (${name})` });
             let batchPen = null;
             if (penSelVal && penSelVal !== '__new__') {
                 const existingPen = (db.pens || []).find(p => p.id === penSelVal);
@@ -2349,13 +2248,17 @@
         }
         function getBatchStats(batchName) {
             const s = { litters: 0, liveBirth: 0, stillborn: 0, deaths: 0, sold: 0, toMeat: 0, toGilt: 0, reasonCounts: {} };
+            const isSowEntry = (it) => it.pigRole === 'sow' || String(it.note || '').toLowerCase().includes('nái mẹ');
             db.herd.forEach(item => {
                 if (String(item.batchCode || '').trim() !== batchName) return;
                 const c = Number(item.count) || 0, area = normalizeHerdAreaName(item.area), toArea = normalizeHerdAreaName(item.toArea);
-                if (item.type === 'birth') { s.litters += Number(item.litters || 1); s.liveBirth += c; s.stillborn += Number(item.stillborn || 0); }
-                else if (item.type === 'death' && (area === 'Chuồng đẻ' || area === 'Chuồng cai sữa')) { s.deaths += c; const r = item.deathReason || 'Khác'; s.reasonCounts[r] = (s.reasonCounts[r] || 0) + c; }
-                else if (item.type === 'sell' && (area === 'Chuồng đẻ' || area === 'Chuồng cai sữa')) s.sold += c;
-                else if (item.type === 'move' && (area === 'Chuồng đẻ' || area === 'Chuồng cai sữa')) { if (toArea === 'Lợn thịt') s.toMeat += c; else if (toArea === 'Hậu bị') s.toGilt += c; }
+                if (item.type === 'birth') {
+                    s.litters += (item.litters !== undefined ? Number(item.litters) : 1);
+                    s.liveBirth += c; s.stillborn += Number(item.stillborn || 0);
+                } else if (item.type === 'death' && (area === 'Chuồng đẻ' || area === 'Chuồng cai sữa') && !isSowEntry(item)) {
+                    s.deaths += c; const r = item.deathReason || 'Khác'; s.reasonCounts[r] = (s.reasonCounts[r] || 0) + c;
+                } else if (item.type === 'sell' && (area === 'Chuồng đẻ' || area === 'Chuồng cai sữa') && !isSowEntry(item)) s.sold += c;
+                else if (item.type === 'move' && (area === 'Chuồng đẻ' || area === 'Chuồng cai sữa') && !isSowEntry(item)) { if (toArea === 'Lợn thịt') s.toMeat += c; else if (toArea === 'Hậu bị') s.toGilt += c; }
             });
             // Ưu tiên lấy đúng số con thực tế đang có trên ô chuồng thuộc đợt này để không bị lệch khi sửa trực tiếp
             const matchingPens = (db.pens || []).filter(p => {
@@ -2364,6 +2267,8 @@
             });
             if (matchingPens.length > 0) {
                 s.remain = matchingPens.reduce((sum, p) => sum + Math.max(0, Number(p.count) || 0), 0);
+                const penLitters = matchingPens.reduce((sum, p) => sum + Math.max(0, Number(p.littersCount) || 0), 0);
+                if (penLitters > 0) s.litters = penLitters;
             } else {
                 s.remain = Math.max(0, s.liveBirth - s.deaths - s.sold - s.toMeat - s.toGilt);
             }
@@ -2411,25 +2316,26 @@
             const b = (db.batches || []).find(x => x.id === batchId); if (!b) return;
             const st = getBatchStats(b.name); if (st.remain <= 0) { showToast('Đợt này chưa có con sống để chuyển chuồng!'); return; }
             const date = todayStr(); b.stage = 'weaning';
-            db.herd.unshift({ id: genId('herd'), date, type: 'move', area: 'Chuồng đẻ', toArea: 'Chuồng cai sữa', count: st.remain, batchCode: b.name, note: `Chuyển cả đợt ${b.name} sang Chuồng cai sữa` });
+            db.herd.unshift({ id: genId('herd'), date, type: 'move', pigRole: 'piglet', area: 'Chuồng đẻ', toArea: 'Chuồng cai sữa', count: st.remain, batchCode: b.name, note: `Chuyển cả đợt ${b.name} sang Chuồng cai sữa` });
             const pen = (db.pens || []).find(p => String(p.batch || '').trim() === b.name || String(p.name || '').trim() === b.name);
+            // Chỉ trả lại đúng số nái mẹ thực tế đang còn trong ô đẻ (tránh dư ảo nếu đã bán/chết/chuyển bớt)
+            const returnSows = pen ? Math.max(0, Number(pen.sowCount) || 0) : Math.max(0, Number(b.sowsDeducted) || 0);
             if (pen) { pen.type = 'Chuồng cai sữa'; pen.sowCount = 0; pen.updatedAt = date; }
-            const returnSows = Number(b.sowsDeducted) || 0;
             if (returnSows > 0) {
-                const naiPen = (db.pens || []).find(p => p.type === 'Nái');
-                if (naiPen) { naiPen.count = Math.max(0, (Number(naiPen.count) || 0) + returnSows); naiPen.updatedAt = date; }
-                db.herd.unshift({ id: genId('herd'), date, type: 'move', area: 'Chuồng đẻ', toArea: 'Nái', count: returnSows, batchCode: b.name, note: `Trả ${returnSows} nái mẹ về khu Nái sau cai sữa (${b.name})` });
-                b.sowsDeducted = 0;
+                adjustSowsWithNaiPens(-returnSows, date);
+                db.herd.unshift({ id: genId('herd'), date, type: 'move', pigRole: 'sow', area: 'Chuồng đẻ', toArea: 'Nái', count: returnSows, batchCode: b.name, note: `Trả ${returnSows} nái mẹ về khu Nái sau cai sữa (${b.name})` });
             }
+            b.sowsDeducted = 0;
             saveDB(); renderAll(); showToast(`Đã chuyển ${b.name} (${st.remain} con) sang Chuồng cai sữa!`);
         }
         function deleteBatch(batchId) {
             const b = (db.batches || []).find(x => x.id === batchId); if (!b) return;
             openConfirmModal(`Xóa đợt "${b.name}" khỏi danh sách?`, () => {
-                const returnSows = Number(b.sowsDeducted) || 0;
+                const pen = (db.pens || []).find(p => String(p.batch || '').trim() === b.name || String(p.name || '').trim() === b.name);
+                const returnSows = pen ? Math.max(0, Number(pen.sowCount) || 0) : Math.max(0, Number(b.sowsDeducted) || 0);
                 if (returnSows > 0) {
-                    const naiPen = (db.pens || []).find(p => p.type === 'Nái');
-                    if (naiPen) { naiPen.count = Math.max(0, (Number(naiPen.count) || 0) + returnSows); naiPen.updatedAt = todayStr(); }
+                    adjustSowsWithNaiPens(-returnSows, todayStr());
+                    if (pen) pen.sowCount = 0;
                 }
                 db.batches = (db.batches || []).filter(x => x.id !== batchId); saveDB(); renderAll(); showToast(`Đã xóa đợt ${b.name}`);
             });
@@ -2450,7 +2356,13 @@
             const list = Array.isArray(db.batches) ? db.batches : [];
             if (list.length === 0) { el.innerHTML = 'Chưa có đợt đẻ nào. Bấm <b>+ Tạo đợt</b> nếu muốn theo dõi cả đợt 30 nái.'; return; }
             el.innerHTML = list.map(b => {
-                const st = getBatchStats(b.name), avg = st.litters > 0 ? (st.liveBirth / st.litters).toFixed(1) : '0';
+                const st = getBatchStats(b.name);
+                const hasRemainNoLitter = st.litters === 0 && st.remain > 0;
+                const avgBase = st.liveBirth > 0 ? st.liveBirth : st.remain;
+                const avg = st.litters > 0 ? (avgBase / st.litters).toFixed(1) : (hasRemainNoLitter ? '—' : '0');
+                const sowStatusHtml = hasRemainNoLitter
+                    ? `Theo dõi: <b>${b.sowsPlanned} nái</b> • <span class="text-amber-700 font-semibold">Chưa ghi số ổ</span>`
+                    : `Đã đẻ: <b>${st.litters}/${b.sowsPlanned} nái</b>`;
                 const surv = st.liveBirth > 0 ? Math.max(0, ((st.liveBirth - st.deaths) / st.liveBirth) * 100) : 100;
                 const isWean = b.stage === 'weaning', isDone = (b.stage === 'done') || (isWean && st.remain === 0 && (st.sold + st.toMeat + st.toGilt) > 0);
                 const badge = isDone ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">✓ Hoàn thành</span>' : (isWean ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Chuồng cai sữa</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Chuồng đẻ</span>');
@@ -2458,7 +2370,7 @@
                 const topReasonEntry = Object.entries(st.reasonCounts || {}).sort((a, b) => b[1] - a[1])[0];
                 const topReasonHtml = topReasonEntry ? `<div class="text-[10px] font-semibold text-rose-700">Hay gặp: <b>${topReasonEntry[0]} (${topReasonEntry[1]} con)</b></div>` : '';
                 const safeName = b.name.replace(/'/g, "\\'");
-                return `<div class="p-3 rounded-xl bg-slate-50 border ${isWean ? 'border-blue-200' : 'border-emerald-200'} space-y-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5 flex-wrap"><span>${b.name}</span> ${badge}</div><div class="text-[10px] text-slate-500 mt-0.5">Bắt đầu: ${fmtDateVN(b.startDate)} • Đã đẻ: <b>${st.litters}/${b.sowsPlanned} nái</b></div></div><button type="button" onclick="deleteBatch('${b.id}')" class="owner-only text-[10px] font-semibold text-slate-400 hover:text-rose-500 shrink-0">Xóa</button></div>${topReasonHtml}${!isWean ? `<div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${pctSows}%"></div></div>` : ''}<div class="grid grid-cols-4 gap-1 text-center text-[10px]"><div class="bg-white rounded-lg p-1.5 border border-slate-200/70"><div class="text-slate-400">Còn lại</div><div class="font-extrabold theme-text text-xs">${st.remain}</div></div><div class="bg-white rounded-lg p-1.5 border border-slate-200/70"><div class="text-slate-400">TB/ổ</div><div class="font-extrabold text-slate-800">${avg}</div></div><div class="bg-white rounded-lg p-1.5 border border-slate-200/70"><div class="text-slate-400">Chết</div><div class="font-extrabold text-rose-600">${st.deaths}${st.stillborn > 0 ? `+${st.stillborn}l` : ''}</div></div><div class="bg-white rounded-lg p-1.5 border border-slate-200/70"><div class="text-slate-400">Sống</div><div class="font-extrabold ${surv >= 90 ? 'text-emerald-700' : 'text-rose-600'}">${surv.toFixed(0)}%</div></div></div>${!isDone ? `<div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200/70">${!isWean ? `<button type="button" onclick="openBatchBirthModal('${b.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">+ Ghi ổ đẻ</button>` : ''}<button type="button" onclick="openBatchDeathModal('${b.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">- Chết</button>${!isWean ? `<button type="button" onclick="moveBatchToWeaning('${b.id}')" class="w-full py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold">→ Chuyển Chuồng cai sữa (${st.remain} con)</button>` : `<button type="button" onclick="openSplitLitterModal('${safeName}', ${st.remain})" class="flex-1 py-1.5 rounded-lg theme-btn-primary text-[11px] font-bold">Xuất / Chia 3 hướng</button>`}</div>` : `<div class="text-[10px] text-emerald-700 font-semibold pt-1 border-t border-slate-200/70">Đã chia: Bán ${st.sold} • Thịt ${st.toMeat} • Hậu bị ${st.toGilt}</div>`}</div>`;
+                return `<div class="p-3 rounded-xl bg-slate-50 border ${isWean ? 'border-blue-200' : 'border-emerald-200'} space-y-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5 flex-wrap"><span>${b.name}</span> ${badge}</div><div class="text-[10px] text-slate-500 mt-0.5">Bắt đầu: ${fmtDateVN(b.startDate)} • ${sowStatusHtml}</div></div><button type="button" onclick="deleteBatch('${b.id}')" class="owner-only text-[10px] font-semibold text-slate-400 hover:text-rose-500 shrink-0">Xóa</button></div>${topReasonHtml}${!isWean ? `<div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${pctSows}%"></div></div>` : ''}<div class="grid grid-cols-4 gap-1 text-center text-[10px]"><div class="bg-white rounded-lg p-1.5 border border-slate-200/70"><div class="text-slate-400">Còn lại</div><div class="font-extrabold theme-text text-xs">${st.remain}</div></div><div class="bg-white rounded-lg p-1.5 border border-slate-200/70"><div class="text-slate-400">TB/ổ</div><div class="font-extrabold text-slate-800">${avg}</div></div><div class="bg-white rounded-lg p-1.5 border border-slate-200/70"><div class="text-slate-400">Chết</div><div class="font-extrabold text-rose-600">${st.deaths}${st.stillborn > 0 ? `+${st.stillborn}l` : ''}</div></div><div class="bg-white rounded-lg p-1.5 border border-slate-200/70"><div class="text-slate-400">Sống</div><div class="font-extrabold ${surv >= 90 ? 'text-emerald-700' : 'text-rose-600'}">${surv.toFixed(0)}%</div></div></div>${!isDone ? `<div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200/70">${!isWean ? `<button type="button" onclick="openBatchBirthModal('${b.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">+ Ghi ổ đẻ</button>` : ''}<button type="button" onclick="openBatchDeathModal('${b.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">- Chết</button>${!isWean ? `<button type="button" onclick="moveBatchToWeaning('${b.id}')" class="w-full py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold">→ Chuyển Chuồng cai sữa (${st.remain} con)</button>` : `<button type="button" onclick="openSplitLitterModal('${safeName}', ${st.remain})" class="flex-1 py-1.5 rounded-lg theme-btn-primary text-[11px] font-bold">Xuất / Chia 3 hướng</button>`}</div>` : `<div class="text-[10px] text-emerald-700 font-semibold pt-1 border-t border-slate-200/70">Đã chia: Bán ${st.sold} • Thịt ${st.toMeat} • Hậu bị ${st.toGilt}</div>`}</div>`;
             }).join('');
         }
         function openSplitLitterModal(batchCode, remain) {
@@ -2535,6 +2447,7 @@
             setTxt('flowLossCount', loss);
             renderPensMap(); renderActiveBatches();
             const container = document.getElementById('herdListContainer');
+            if (!container) return;
             if (db.herd.length === 0) { container.innerHTML = 'Chưa có dữ liệu đàn lợn.'; return; }
             container.innerHTML = db.herd.slice(0, 40).map(item => {
                 const extras = [];
@@ -3099,11 +3012,15 @@
         if (verText) verText.textContent = `Phiên bản: ${APP_VERSION} • Cập nhật ${APP_BUILD_DATE}`;
 
         const now = new Date();
-        document.getElementById('finDate').value = todayStr(); document.getElementById('trDate').value = todayStr();
-        document.getElementById('herdDate').value = todayStr(); document.getElementById('invDate').value = todayStr();
-        document.getElementById('schDate').value = todayStr(); document.getElementById('reportMonth').value = todayStr().slice(0, 7);
-        document.getElementById('reportQuarterYear').value = now.getFullYear(); document.getElementById('reportYear').value = now.getFullYear();
-        document.getElementById('reportQuarter').value = Math.ceil((now.getMonth() + 1) / 3);
+        if (document.getElementById('finDate')) document.getElementById('finDate').value = todayStr();
+        if (document.getElementById('trDate')) document.getElementById('trDate').value = todayStr();
+        if (document.getElementById('herdDate')) document.getElementById('herdDate').value = todayStr();
+        if (document.getElementById('invDate')) document.getElementById('invDate').value = todayStr();
+        if (document.getElementById('schDate')) document.getElementById('schDate').value = todayStr();
+        if (document.getElementById('reportMonth')) document.getElementById('reportMonth').value = todayStr().slice(0, 7);
+        if (document.getElementById('reportQuarterYear')) document.getElementById('reportQuarterYear').value = now.getFullYear();
+        if (document.getElementById('reportYear')) document.getElementById('reportYear').value = now.getFullYear();
+        if (document.getElementById('reportQuarter')) document.getElementById('reportQuarter').value = Math.ceil((now.getMonth() + 1) / 3);
         toggleHerdDestArea(); loadDB();
         if (localStorage.getItem('quan_ly_trang_trai_worker_mode') === '1') { applyWorkerModeUI(true); switchTab('herd'); } else renderAll();
         if (localStorage.getItem('quan_ly_trang_trai_pin')) document.getElementById('pinLockScreen').classList.remove('hidden');

@@ -1870,7 +1870,11 @@
                     if (linkedInv) {
                         linkedInv.date = date; linkedInv.qty = qty; linkedInv.unit = unit; linkedInv.updatedAt = nowIso;
                         if (linkedInv.isSale) linkedInv.sellPrice = effectiveUnitPrice;
-                        else { linkedInv.name = note || category; linkedInv.price = effectiveUnitPrice; }
+                        else {
+                            linkedInv.name = batchCode || note || category;
+                            linkedInv.note = batchCode ? note : '';
+                            linkedInv.price = effectiveUnitPrice;
+                        }
                     }
                     addAuditLog('Sửa Thu Chi', `${category} (${fmtDateVN(date)}): ${fmtMoney(prev.total)} → ${fmtMoney(total)}`);
                 }
@@ -1890,7 +1894,9 @@
                     db.inventory.unshift({
                         id: genId('inv'), date, type: 'in',
                         group: category.includes('Thuốc') ? 'Thuốc thú y' : 'Cám',
-                        name: note || category, qty, unit,
+                        name: batchCode || note || category,
+                        note: batchCode ? note : '',
+                        qty, unit,
                         price: effectiveUnitPrice, minAlert: 5, linkedFinId: entryId, createdAt: nowIso, updatedAt: nowIso
                     });
                     document.getElementById('finAutoInv').checked = false;

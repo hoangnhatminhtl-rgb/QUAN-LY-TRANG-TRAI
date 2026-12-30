@@ -100,12 +100,8 @@
                             <input type="date" id="finDate" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-emerald-500" />
                         </div>
                         <div class="min-w-0">
-                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Khu vực</label>
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Khu vực / Ô chuồng</label>
                             <select id="finArea" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-emerald-500">
-                                <option value="Khu Nái & Đực giống">Khu Nái &amp; Chuồng đực</option>
-                                <option value="Khu Hậu bị">Khu Hậu bị</option>
-                                <option value="Khu Lợn con">Khu Lợn con</option>
-                                <option value="Khu Lợn thịt">Khu Lợn thịt</option>
                                 <option value="Dùng chung">Dùng chung</option>
                             </select>
                         </div>
@@ -203,12 +199,17 @@
                     </div>
                     <div id="autoLinkHerdBox" class="hidden p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                         <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                            <input type="checkbox" id="finAutoHerd" onchange="document.getElementById('finAutoHerdCountBox').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-emerald-600" />
+                            <input type="checkbox" id="finAutoHerd" onchange="onToggleFinAutoHerd(this.checked)" class="w-4 h-4 accent-emerald-600" />
                             <span>Tự động trừ số con bán vào <b>Đàn lợn</b></span>
                         </label>
-                        <div id="finAutoHerdCountBox" class="hidden flex items-center gap-2">
-                            <span class="text-[11px] font-semibold text-slate-500 shrink-0">Số con xuất bán:</span>
-                            <input type="number" id="finAutoHerdCount" min="1" value="1" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
+                        <div id="finAutoHerdCountBox" class="hidden space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-semibold text-slate-500 shrink-0">Số con xuất bán:</span>
+                                <input type="number" id="finAutoHerdCount" min="1" value="1" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
+                            </div>
+                            <select id="finAutoHerdPenId" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white font-semibold text-slate-700">
+                                <option value="">-- Tự trừ theo khu vực đang chọn --</option>
+                            </select>
                         </div>
                     </div>
 
@@ -236,6 +237,14 @@
                     </div>
 
                     <button type="button" onclick="saveFinanceEntry()" class="w-full py-3 rounded-xl theme-btn-primary text-sm font-bold shadow-sm active:scale-[0.99] transition">Lưu giao dịch</button>
+
+                    <div id="finRecentBox" class="pt-3 border-t border-slate-100 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-extrabold text-slate-700">🧾 Giao dịch gần đây</h3>
+                            <button type="button" onclick="switchFinSubTab('list')" class="text-[11px] font-bold theme-text">Xem tất cả ›</button>
+                        </div>
+                        <div id="finRecentList" class="space-y-1.5 text-xs text-slate-500">Chưa có giao dịch nào.</div>
+                    </div>
                 </div>
 
                 <div id="transferFieldsBox" class="hidden space-y-3">
@@ -827,7 +836,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h2 class="text-sm font-bold text-slate-800">⚙️ Cài đặt &amp; Giao diện</h2>
-                        <span id="appVersionBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">v2.4.5</span>
+                        <span id="appVersionBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">v2.4.6</span>
                     </div>
                     <p class="text-[11px] text-slate-500">Tùy chỉnh người dùng, màu sắc, bảo mật và sao lưu</p>
                 </div>
@@ -874,7 +883,7 @@
                 <button type="button" onclick="openPinSetupModal()" class="w-full py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">🔒 Thiết lập / Tắt mã khóa PIN 4 số</button>
                 <button type="button" onclick="clearOldImagesConfirm()" class="w-full py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">🧹 Dọn ảnh hóa đơn cũ (giữ nguyên sổ)</button>
                 <button type="button" onclick="forceAppUpdate()" class="w-full py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-800 active:scale-95 transition">🔄 Tải bản mới nhất (Cập nhật app)</button>
-                <p id="appVersionText" class="text-[11px] text-center font-semibold text-slate-400">Phiên bản: v2.4.5 • Cập nhật 30/12/2026</p>
+                <p id="appVersionText" class="text-[11px] text-center font-semibold text-slate-400">Phiên bản: v2.4.6 • Cập nhật 30/12/2026</p>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <button type="button" onclick="exportBackupJSON()" class="py-2.5 rounded-xl theme-btn-primary text-xs font-bold">Sao lưu (.json)</button>
                     <label class="py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 text-center cursor-pointer">Khôi phục (.json)<input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" /></label>
@@ -1189,13 +1198,47 @@
                     <span class="text-xs font-bold text-slate-600 whitespace-nowrap shrink-0">Số con:</span>
                     <div class="flex items-center gap-2 shrink-0">
                         <button type="button" onclick="adjustQuickActionCount(-1)" class="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl bg-white border-2 border-slate-300 text-lg font-extrabold text-slate-800 active:scale-95">-</button>
-                        <input type="number" id="penQuickQty" min="1" value="1" style="width: 76px; min-width: 76px; text-align: center;" class="h-11 rounded-xl border-2 border-slate-300 bg-white text-center text-base font-extrabold text-slate-900 focus:outline-none focus:border-emerald-500" />
+                        <input type="number" id="penQuickQty" min="1" value="1" oninput="updatePenQuickSellTotalPreview()" style="width: 76px; min-width: 76px; text-align: center;" class="h-11 rounded-xl border-2 border-slate-300 bg-white text-center text-base font-extrabold text-slate-900 focus:outline-none focus:border-emerald-500" />
                         <button type="button" onclick="adjustQuickActionCount(1)" class="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl bg-white border-2 border-slate-300 text-lg font-extrabold text-slate-800 active:scale-95">+</button>
                     </div>
                 </div>
-                <div id="penQuickSellKgBox" class="hidden space-y-1">
-                    <label class="block text-[11px] font-bold text-amber-800">Tổng cân xuất bán (kg — tính FCR theo đúng kg/bao)</label>
-                    <input type="number" step="any" min="0" id="penQuickSellKg" placeholder="VD: 1050" class="px-3 py-2 rounded-xl border-2 border-amber-200 bg-white text-xs font-bold text-slate-800" />
+                <div id="penQuickSellKgBox" class="hidden space-y-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-amber-800 mb-1">Tổng cân xuất bán (kg — tính FCR theo đúng kg/bao)</label>
+                        <input type="number" step="any" min="0" id="penQuickSellKg" oninput="updatePenQuickSellTotalPreview()" placeholder="VD: 1050 (bỏ trống nếu bán theo con)" class="px-3 py-2 rounded-xl border-2 border-amber-200 bg-white text-xs font-bold text-slate-800" />
+                    </div>
+                    <div class="money-only p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+                        <label class="flex items-center gap-2 text-[11px] font-bold text-emerald-900 cursor-pointer">
+                            <input type="checkbox" id="penQuickSellSyncFin" checked onchange="document.getElementById('penQuickSellFinFields').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-emerald-600" />
+                            <span>Tự động ghi <b>Doanh thu</b> bên Thu Chi</span>
+                        </label>
+                        <div id="penQuickSellFinFields" class="space-y-2">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="min-w-0">
+                                    <label class="block text-[10px] font-semibold text-emerald-800 mb-1">Đơn giá (đ/kg hoặc đ/con)</label>
+                                    <input type="text" inputmode="numeric" id="penQuickSellPrice" oninput="formatNumInput(this);updatePenQuickSellTotalPreview()" placeholder="VD: 64.000" class="px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-bold text-slate-800" />
+                                </div>
+                                <div class="min-w-0">
+                                    <label class="block text-[10px] font-semibold text-emerald-800 mb-1">Tổng tiền thu (đ)</label>
+                                    <input type="text" inputmode="numeric" id="penQuickSellTotal" oninput="formatNumInput(this)" placeholder="Tự tính hoặc nhập" class="px-2.5 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-extrabold text-emerald-800" />
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="min-w-0">
+                                    <label class="block text-[10px] font-semibold text-emerald-800 mb-1">Khách mua (tùy chọn)</label>
+                                    <input type="text" id="penQuickSellCustomer" placeholder="VD: Anh Minh..." class="px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs text-slate-800" />
+                                </div>
+                                <div class="min-w-0">
+                                    <label class="block text-[10px] font-semibold text-emerald-800 mb-1">Thanh toán</label>
+                                    <select id="penQuickSellPayment" class="px-2.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs font-bold text-slate-800">
+                                        <option value="Chuyển khoản">Chuyển khoản</option>
+                                        <option value="Tiền mặt">Tiền mặt</option>
+                                        <option value="Công nợ">Công nợ (ghi nợ)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div id="penQuickDeathReasons" class="hidden space-y-1.5">
                     <div class="text-[11px] font-bold text-rose-800">Lý do chết:</div>
@@ -1408,7 +1451,7 @@
     </div>
 
     <script>
-        const APP_VERSION = 'v2.4.5';
+        const APP_VERSION = 'v2.4.6';
         const APP_BUILD_DATE = '30/12/2026';
 
         function todayStr() {
@@ -1807,6 +1850,61 @@
         function updateAutoLinkHint() {
             document.getElementById('autoLinkInvBox').classList.toggle('hidden', currentEntryType !== 'expense');
             document.getElementById('autoLinkHerdBox').classList.toggle('hidden', currentEntryType !== 'income');
+            if (currentEntryType === 'income') populateFinAutoHerdPens();
+        }
+        function onToggleFinAutoHerd(checked) {
+            document.getElementById('finAutoHerdCountBox').classList.toggle('hidden', !checked);
+            if (checked) populateFinAutoHerdPens();
+        }
+        function populateFinAutoHerdPens() {
+            const sel = document.getElementById('finAutoHerdPenId');
+            if (!sel) return;
+            const prev = sel.value;
+            const pens = (db.pens || []).filter(p => (Number(p.count) || 0) > 0);
+            sel.innerHTML = `<option value="">-- Tự trừ theo khu vực đang chọn --</option>` +
+                pens.map(p => `<option value="${p.id}">Ô ${p.name} (${p.type === 'Đực giống' ? 'Chuồng đực' : p.type} • còn ${p.count} con)</option>`).join('');
+            if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+        }
+        function populateFinAreaSelect(preferredVal = '') {
+            const sel = document.getElementById('finArea');
+            if (!sel) return;
+            const prev = preferredVal || sel.value || 'Dùng chung';
+            const pens = Array.isArray(db.pens) ? db.pens : [];
+            const zones = Array.from(new Set(pens.map(p => String(p.zone || '').trim()).filter(Boolean)));
+            const baseOptions = [
+                { val: 'Dùng chung', label: 'Dùng chung' },
+                { val: 'Khu Nái', label: 'Khu Nái' },
+                { val: 'Chuồng đực', label: 'Chuồng đực' },
+                { val: 'Khu Hậu bị', label: 'Khu Hậu bị' },
+                { val: 'Khu Chuồng đẻ', label: 'Khu Chuồng đẻ' },
+                { val: 'Khu Cai sữa', label: 'Khu Cai sữa' },
+                { val: 'Khu Lợn thịt', label: 'Khu Lợn thịt' }
+            ];
+            let html = `<optgroup label="Khu chung &amp; Nhóm chuồng">` +
+                baseOptions.map(o => `<option value="${o.val}">${o.label}</option>`).join('') +
+                `</optgroup>`;
+            if (zones.length > 0) {
+                html += `<optgroup label="Theo Dãy / Nhà chuồng">` +
+                    zones.map(z => `<option value="${z.replace(/"/g, '&quot;')}">${z}</option>`).join('') +
+                    `</optgroup>`;
+            }
+            if (pens.length > 0) {
+                html += `<optgroup label="Theo từng ô chuồng (tab Đàn lợn)">` +
+                    pens.map(p => {
+                        const displayType = p.type === 'Đực giống' ? 'Chuồng đực' : p.type;
+                        const val = `Ô ${p.name}`;
+                        return `<option value="${val.replace(/"/g, '&quot;')}">Ô ${p.name} (${displayType})</option>`;
+                    }).join('') +
+                    `</optgroup>`;
+            }
+            sel.innerHTML = html;
+            if (prev && !Array.from(sel.options).some(o => o.value === prev)) {
+                const legacyOpt = document.createElement('option');
+                legacyOpt.value = prev;
+                legacyOpt.textContent = prev === 'Khu Nái & Đực giống' ? 'Khu Nái & Chuồng đực (cũ)' : prev;
+                sel.insertBefore(legacyOpt, sel.firstChild);
+            }
+            sel.value = prev;
         }
         function updateFinTotalPreview() {
             const { grossTotal, discountAmount, total, qty } = calcFinDiscountAndTotal();
@@ -1855,7 +1953,8 @@
             const unit = unitSel === 'custom' ? (document.getElementById('finCustomUnit').value.trim() || 'Đơn vị') : unitSel;
             const { qty, price, discVal, discType, grossTotal, discountAmount, total } = calcFinDiscountAndTotal();
             const paymentMethod = document.getElementById('finPaymentMethod').value;
-            if (total <= 0) { showToast('Vui lòng nhập số lượng và đơn giá lớn hơn 0'); return; }
+            if (qty <= 0) { showToast('Vui lòng nhập số lượng lớn hơn 0'); return; }
+            if (price < 0 || total < 0) { showToast('Đơn giá và thành tiền không được âm'); return; }
             const effectiveUnitPrice = qty > 0 ? Math.round(total / qty) : price;
             const nowIso = new Date().toISOString();
 
@@ -1903,10 +2002,31 @@
                 }
                 if (currentEntryType === 'income' && document.getElementById('finAutoHerd').checked) {
                     const cnt = Math.max(1, parseInt(document.getElementById('finAutoHerdCount').value, 10) || 1);
-                    const targetArea = area.includes('Nái') ? 'Nái' : (area.includes('Hậu bị') ? 'Hậu bị' : (area.includes('con') ? 'Chuồng cai sữa' : 'Lợn thịt'));
-                    if (Array.isArray(db.pens)) {
+                    const chosenPenId = document.getElementById('finAutoHerdPenId')?.value || '';
+                    let chosenPen = chosenPenId ? (db.pens || []).find(p => p.id === chosenPenId) : null;
+                    if (!chosenPen && area.startsWith('Ô ')) {
+                        const areaPenName = area.slice(2).trim().toLowerCase();
+                        chosenPen = (db.pens || []).find(p => String(p.name || '').trim().toLowerCase() === areaPenName) || null;
+                    }
+                    const targetArea = chosenPen
+                        ? normalizeHerdAreaName(chosenPen.type)
+                        : (area.includes('Đực') ? 'Đực giống'
+                            : area.includes('Nái') ? 'Nái'
+                            : area.includes('Hậu bị') ? 'Hậu bị'
+                            : area.includes('Chuồng đẻ') ? 'Chuồng đẻ'
+                            : (area.includes('Cai sữa') || area.includes('con')) ? 'Chuồng cai sữa'
+                            : 'Lợn thịt');
+                    let penNoteTag = '';
+                    if (chosenPen) {
+                        const take = Math.min(Math.max(0, Number(chosenPen.count) || 0), cnt);
+                        chosenPen.count = Math.max(0, (Number(chosenPen.count) || 0) - take);
+                        if (chosenPen.count === 0 && (Number(chosenPen.sowCount) || 0) === 0) chosenPen.cleanStatus = 'dirty';
+                        chosenPen.updatedAt = date;
+                        penNoteTag = `Ô ${chosenPen.name}`;
+                    } else if (Array.isArray(db.pens)) {
                         const matchPens = db.pens.filter(p => normalizeHerdAreaName(p.type) === targetArea && (Number(p.count) || 0) > 0);
                         let rem = cnt;
+                        const deductedNames = [];
                         for (const mp of matchPens) {
                             if (rem <= 0) break;
                             const take = Math.min(Math.max(0, Number(mp.count) || 0), rem);
@@ -1914,17 +2034,22 @@
                                 mp.count = Math.max(0, (Number(mp.count) || 0) - take);
                                 if (mp.count === 0 && (Number(mp.sowCount) || 0) === 0) mp.cleanStatus = 'dirty';
                                 mp.updatedAt = date;
+                                deductedNames.push(`Ô ${mp.name}`);
                                 rem -= take;
                             }
                         }
+                        if (deductedNames.length) penNoteTag = deductedNames.join(', ');
                     }
+                    const herdNoteParts = [penNoteTag, note || `Bán theo phiếu ${category}`].filter(Boolean);
                     db.herd.unshift({
                         id: genId('herd'), date, type: 'sell',
                         area: targetArea, pigRole: targetArea === 'Nái' ? 'sow' : 'piglet',
-                        toArea: '', count: cnt, batchCode, note: note || `Bán theo phiếu ${category}`, linkedFinId: entryId, updatedAt: nowIso
+                        toArea: '', count: cnt, weightKg: unit.toLowerCase() === 'kg' ? qty : 0,
+                        batchCode, note: herdNoteParts.join(' - '), linkedFinId: entryId, updatedAt: nowIso
                     });
                     document.getElementById('finAutoHerd').checked = false;
                     document.getElementById('finAutoHerdCountBox').classList.add('hidden');
+                    if (document.getElementById('finAutoHerdPenId')) document.getElementById('finAutoHerdPenId').value = '';
                 }
                 cancelEditFin(); showToast(discountAmount > 0 ? `Đã lưu (đã trừ CK ${fmtMoney(discountAmount)})!` : 'Đã lưu giao dịch!');
             }
@@ -1937,7 +2062,7 @@
             document.getElementById('finFormTitle').textContent = 'Sửa giao dịch';
             document.getElementById('btnCancelEditFin').classList.remove('hidden');
             document.getElementById('finDate').value = item.date || todayStr();
-            document.getElementById('finArea').value = item.area || 'Dùng chung';
+            populateFinAreaSelect(item.area || 'Dùng chung');
             document.getElementById('finCategory').value = item.category || 'Khác';
             document.getElementById('finBatchCode').value = item.batchCode || '';
             document.getElementById('finNote').value = item.note || '';
@@ -2026,6 +2151,23 @@
             closePayDebtModal(); saveDB(); renderActiveTab(); showToast(`Đã cập nhật thanh toán (${method})!`);
         }
         function renderFinance() {
+            const recentEl = document.getElementById('finRecentList');
+            if (recentEl) {
+                const recent = [...db.finance].sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 5);
+                if (recent.length === 0) {
+                    recentEl.innerHTML = '<div class="text-center text-[11px] text-slate-400 py-2">Chưa có giao dịch nào.</div>';
+                } else {
+                    recentEl.innerHTML = recent.map(it => {
+                        const isExp = it.type === 'expense', isTr = it.type === 'transfer';
+                        const cls = isTr ? 'text-blue-600' : (isExp ? 'text-rose-600' : 'text-emerald-700');
+                        const sign = isTr ? '⇄ ' : (isExp ? '-' : '+');
+                        return `<div onclick="switchFinSubTab('list')" class="p-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition"><div class="min-w-0"><div class="text-[11px] font-bold text-slate-800 truncate">${it.category}${it.batchCode ? ` <span class="text-[10px] font-semibold text-slate-500">(${it.batchCode})</span>` : ''}</div><div class="text-[10px] text-slate-500 truncate">${fmtDateVN(it.date)}${it.note ? ' • ' + it.note : ''}</div></div><div class="text-[11px] font-extrabold ${cls} shrink-0">${sign}${fmtMoney(it.total)}</div></div>`;
+                    }).join('');
+                }
+            }
+            populateFinAreaSelect();
+            populateFinAutoHerdPens();
+
             const container = document.getElementById('financeListContainer'), filter = document.getElementById('finFilter').value;
             const q = (document.getElementById('finSearch')?.value || '').trim().toLowerCase();
             let list = [...db.finance].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -2341,6 +2483,17 @@
             });
             updatePenQuickActionTitle();
         }
+        function updatePenQuickSellTotalPreview() {
+            const kg = Math.max(0, parseFloat(document.getElementById('penQuickSellKg')?.value) || 0);
+            const qty = Math.max(1, parseInt(document.getElementById('penQuickQty')?.value, 10) || 1);
+            const price = Math.max(0, parseNum(document.getElementById('penQuickSellPrice')?.value));
+            const totalEl = document.getElementById('penQuickSellTotal');
+            if (!totalEl) return;
+            const multiplier = kg > 0 ? kg : qty;
+            if (document.getElementById('penQuickSellPrice')?.value !== '') {
+                totalEl.value = formatNumStr(Math.round(multiplier * price));
+            }
+        }
         function openPenQuickAction(act) {
             const p = (db.pens || []).find(x => x.id === activePenId); if (!p) return;
             activePenQuickAction = act;
@@ -2349,7 +2502,17 @@
             selectPenQuickTarget('piglet');
             document.getElementById('penQuickQty').value = '1';
             const sellKgBox = document.getElementById('penQuickSellKgBox');
-            if (sellKgBox) { sellKgBox.classList.toggle('hidden', act !== 'sell'); document.getElementById('penQuickSellKg').value = ''; }
+            if (sellKgBox) {
+                sellKgBox.classList.toggle('hidden', act !== 'sell');
+                document.getElementById('penQuickSellKg').value = '';
+                if (document.getElementById('penQuickSellPrice')) document.getElementById('penQuickSellPrice').value = '';
+                if (document.getElementById('penQuickSellTotal')) document.getElementById('penQuickSellTotal').value = '';
+                if (document.getElementById('penQuickSellCustomer')) document.getElementById('penQuickSellCustomer').value = '';
+                if (document.getElementById('penQuickSellPayment')) document.getElementById('penQuickSellPayment').value = 'Chuyển khoản';
+                const syncChk = document.getElementById('penQuickSellSyncFin');
+                if (syncChk) syncChk.checked = true;
+                document.getElementById('penQuickSellFinFields')?.classList.remove('hidden');
+            }
             document.getElementById('penQuickDeathReasons')?.classList.toggle('hidden', act !== 'death');
             if (act === 'death') selectQuickDeathReason('Đè');
             document.getElementById('penQuickMoveTarget')?.classList.toggle('hidden', act !== 'move');
@@ -2364,6 +2527,7 @@
         function adjustQuickActionCount(delta) {
             const el = document.getElementById('penQuickQty'); if (!el) return;
             el.value = String(Math.max(1, (parseInt(el.value, 10) || 1) + delta));
+            updatePenQuickSellTotalPreview();
         }
         function selectQuickDeathReason(reason) {
             const hidden = document.getElementById('penQuickReason'); if (hidden) hidden.value = reason;
@@ -2376,7 +2540,7 @@
             const p = (db.pens || []).find(x => x.id === activePenId);
             if (!p || !activePenQuickAction) return;
             const qty = Math.max(1, parseInt(document.getElementById('penQuickQty').value, 10) || 1);
-            const today = todayStr(), isFarrow = p.type === 'Chuồng đẻ', isSow = isFarrow && activePenQuickTarget === 'sow', act = activePenQuickAction;
+            const today = todayStr(), nowIso = new Date().toISOString(), isFarrow = p.type === 'Chuồng đẻ', isSow = isFarrow && activePenQuickTarget === 'sow', act = activePenQuickAction;
             let toastMsg = '';
 
             if (act === 'add') {
@@ -2404,9 +2568,19 @@
                 }
             } else if (act === 'sell') {
                 const totalKg = Math.max(0, parseFloat(document.getElementById('penQuickSellKg')?.value) || 0);
+                const sellPrice = Math.max(0, parseNum(document.getElementById('penQuickSellPrice')?.value));
+                let sellTotal = Math.round(parseNum(document.getElementById('penQuickSellTotal')?.value));
+                if (sellTotal <= 0 && sellPrice > 0) {
+                    sellTotal = Math.round((totalKg > 0 ? totalKg : qty) * sellPrice);
+                }
+                const sellCustomer = (document.getElementById('penQuickSellCustomer')?.value || '').trim();
+                const sellPayment = document.getElementById('penQuickSellPayment')?.value || 'Chuyển khoản';
+                const syncFin = !document.body.classList.contains('worker-mode') && document.getElementById('penQuickSellSyncFin')?.checked;
+                const herdId = genId('herd');
+
                 if (isSow) {
                     p.sowCount = Math.max(0, (Number(p.sowCount) || 0) - qty);
-                    db.herd.unshift({ id: genId('herd'), date: today, type: 'sell', pigRole: 'sow', area: p.type, toArea: '', count: qty, weightKg: totalKg, batchCode: p.batch || '', note: `Bán nái mẹ - Ô ${p.name}${totalKg > 0 ? ` (${totalKg}kg)` : ''}` });
+                    db.herd.unshift({ id: herdId, date: today, type: 'sell', pigRole: 'sow', area: p.type, toArea: '', count: qty, weightKg: totalKg, batchCode: p.batch || '', note: `Bán nái mẹ - Ô ${p.name}${totalKg > 0 ? ` (${totalKg}kg)` : ''}${sellCustomer ? ` - ${sellCustomer}` : ''}` });
                     toastMsg = `Đã xuất bán ${qty} nái mẹ ở Ô ${p.name}`;
                 } else {
                     const prevRemain = Math.max(0, Number(p.count) || 0);
@@ -2414,8 +2588,31 @@
                     const totalFeedKg = getPenTotalFeedKg(p);
                     const isFullClear = p.count === 0;
                     const fcrNote = (isFullClear && totalKg > 0 && totalFeedKg > 0) ? ` • FCR cả lứa: ${(totalFeedKg / totalKg).toFixed(2)}` : '';
-                    db.herd.unshift({ id: genId('herd'), date: today, type: 'sell', pigRole: 'piglet', area: p.type, toArea: '', count: qty, weightKg: totalKg, batchCode: p.batch || '', note: `Ô ${p.name}${totalKg > 0 ? ` (${totalKg}kg, TB ${(totalKg / qty).toFixed(1)}kg/con)` : ''}` });
+                    db.herd.unshift({ id: herdId, date: today, type: 'sell', pigRole: 'piglet', area: p.type, toArea: '', count: qty, weightKg: totalKg, batchCode: p.batch || '', note: `Ô ${p.name}${totalKg > 0 ? ` (${totalKg}kg, TB ${(totalKg / qty).toFixed(1)}kg/con)` : ''}${sellCustomer ? ` - ${sellCustomer}` : ''}` });
                     toastMsg = `Đã xuất bán ${qty} con ở Ô ${p.name}${fcrNote}`;
+                }
+
+                if (syncFin) {
+                    if (isMonthLocked(today)) {
+                        toastMsg += ' (Tháng đã khóa sổ nên chưa ghi Doanh thu!)';
+                    } else {
+                        const finArea = `Ô ${p.name}`;
+                        const isMeatSale = !isSow && p.type === 'Lợn thịt';
+                        const finCategory = isMeatSale ? 'Bán lợn thịt' : 'Bán lợn giống';
+                        const finQty = totalKg > 0 ? totalKg : qty;
+                        const finUnit = totalKg > 0 ? 'kg' : 'con';
+                        const finPrice = sellPrice > 0 ? sellPrice : (sellTotal > 0 ? Math.round(sellTotal / Math.max(1, finQty)) : 0);
+                        const finNote = `Bán ${qty} ${isSow ? 'nái mẹ' : 'con'} - Ô ${p.name}${totalKg > 0 ? ` (${totalKg}kg)` : ''}${sellCustomer ? ` - ${sellCustomer}` : ''}`;
+                        db.finance.unshift({
+                            id: genId('fin'), type: 'income', date: today, area: finArea, category: finCategory,
+                            batchCode: p.batch || '', customer: sellCustomer, note: finNote,
+                            qty: finQty, unit: finUnit, price: finPrice, discount: 0, discountType: 'amount',
+                            discountAmount: 0, grossTotal: sellTotal, total: sellTotal,
+                            paymentMethod: sellPayment, paidAmount: sellPayment === 'Công nợ' ? 0 : sellTotal,
+                            payments: [], image: '', linkedHerdId: herdId, createdAt: nowIso, updatedAt: nowIso
+                        });
+                        toastMsg += ` • Đã ghi Doanh thu ${fmtMoney(sellTotal)}!`;
+                    }
                 }
             } else if (act === 'move') {
                 const destId = document.getElementById('penQuickDestId')?.value || '';
@@ -3330,7 +3527,6 @@
             const chrono = [...(db.inventory || [])].sort((a, b) => {
                 const dc = (a.date || '').localeCompare(b.date || '');
                 if (dc !== 0) return dc;
-                // Ưu tiên Nhập trước Xuất trong cùng 1 ngày để giá vốn BQ chuẩn hơn
                 if (a.type !== b.type) return a.type === 'in' ? -1 : 1;
                 return String(a.createdAt || a.updatedAt || a.id || '').localeCompare(String(b.createdAt || b.updatedAt || b.id || ''));
             });
@@ -3347,7 +3543,6 @@
                     it.batches.push({ qty: q, expiry: item.expiry || '' });
                 } else {
                     it.qty = Math.round((it.qty - q) * 100) / 100;
-                    // Trừ theo thứ tự FEFO (lô có HSD sớm nhất trước)
                     let rem = q;
                     it.batches.sort((a, b) => {
                         if (!a.expiry && !b.expiry) return 0;
@@ -3894,12 +4089,12 @@
         if (document.getElementById('reportQuarterYear')) document.getElementById('reportQuarterYear').value = now.getFullYear();
         if (document.getElementById('reportYear')) document.getElementById('reportYear').value = now.getFullYear();
         if (document.getElementById('reportQuarter')) document.getElementById('reportQuarter').value = Math.ceil((now.getMonth() + 1) / 3);
-        loadDB(); setInvType('in');
+        loadDB(); populateFinAreaSelect(); setInvType('in');
         if (localStorage.getItem('quan_ly_trang_trai_worker_mode') === '1') { applyWorkerModeUI(true); switchTab('herd'); } else renderAll();
         if (localStorage.getItem('quan_ly_trang_trai_pin')) document.getElementById('pinLockScreen').classList.remove('hidden');
     </script>
 
-    <!-- ==================== FIREBASE v2.4.5: ĐỦ 4 HÀM LÕI + DIRTY CHUNKS + STORAGE + CHỐNG GHI ĐÈ OFFLINE ==================== -->
+    <!-- ==================== FIREBASE v2.4.6: ĐỦ 4 HÀM LÕI + DIRTY CHUNKS + STORAGE + CHỐNG GHI ĐÈ OFFLINE ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";

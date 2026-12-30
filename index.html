@@ -566,6 +566,7 @@
                     <h3 class="text-xs font-extrabold text-slate-800">📦 Tồn kho hiện tại</h3>
                     <span class="text-[11px] font-bold text-slate-500 money-only">Giá trị: <b id="invTotalValue" class="theme-text">0 đ</b></span>
                 </div>
+                <p class="text-[10px] text-slate-400">Chạm vào tên mặt hàng để xem chi tiết &amp; lịch sử nhập/xuất riêng</p>
                 <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
                     <button type="button" data-isfilter="all" onclick="setInvStockFilter('all')" class="inv-sfilter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-800 text-white shrink-0">Tất cả</button>
                     <button type="button" data-isfilter="Cám" onclick="setInvStockFilter('Cám')" class="inv-sfilter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 shrink-0">Cám</button>
@@ -879,6 +880,30 @@
     <div id="toast" class="fixed toast-safe-top left-1/2 -translate-x-1/2 z-[70] hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg max-w-[92vw] flex items-center gap-2.5">
         <span id="toastText" class="text-center"></span>
         <button type="button" id="toastUndoBtn" onclick="executeLastUndo()" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[11px] font-extrabold shrink-0">Hoàn tác</button>
+    </div>
+
+    <!-- Hộp thoại Chi tiết & Lịch sử riêng của từng mặt hàng trong Kho -->
+    <div id="invItemDetailModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-sm w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 pt-4 pb-3 border-b border-slate-200 flex items-start justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                    <h3 id="invDetailTitle" class="text-base font-extrabold text-slate-900 truncate">Tên vật tư</h3>
+                    <p id="invDetailSub" class="text-[11px] font-semibold text-slate-500 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeInvItemDetailModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 shrink-0">Đóng</button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-3 flex-1">
+                <div id="invDetailSummary" class="space-y-2"></div>
+                <div id="invDetailQuickActions" class="flex items-center gap-1.5 flex-wrap"></div>
+                <div class="space-y-2 pt-1">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-extrabold text-slate-700">🧾 Lịch sử nhập / xuất mặt hàng này</h4>
+                        <span id="invDetailHistCount" class="text-[10px] font-bold text-slate-400">0 phiếu</span>
+                    </div>
+                    <div id="invDetailHistList" class="space-y-1.5 text-xs text-slate-500"></div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Hộp thoại Trả hàng / Đổi trả kho -->
@@ -1452,7 +1477,7 @@
         let currentRuleTab = 'birth', draftScheduleRules = null, currentEntryType = 'expense', editingFinId = null, editingInvId = null, currentFinImageData = '';
         let confirmCallback = null, payingDebtId = null, activeSplitBatch = '', activeSplitRemain = 0, activeBatchActionId = null;
         let currentPenFilter = 'all', currentPenZoneFilter = 'all', activePenId = null, activePenQuickAction = '', activePenQuickTarget = 'piglet', currentDebtReconcileTab = 'recv';
-        let currentInvStockFilter = 'all', activeInvAdjustItem = null, activeInvReturnItem = null, activeInvReturnType = 'customer';
+        let currentInvStockFilter = 'all', activeInvAdjustItem = null, activeInvReturnItem = null, activeInvReturnType = 'customer', activeInvDetailKey = null;
         let pendingPinAction = null, lastUndoFn = null;
         window.activeStorageKey = 'quan_ly_trang_trai_db_v1';
 
@@ -1771,7 +1796,6 @@
                     const prev = db.finance[idx];
                     if (isMonthLocked(prev.date)) { showToast('Không thể sửa giao dịch thuộc tháng đã khóa sổ!'); return; }
                     db.finance[idx] = { ...prev, type: currentEntryType, date, area, category, batchCode, note, qty, unit, price, discount: discVal, discountType: discType, discountAmount, grossTotal, total, paymentMethod, image: currentFinImageData || prev.image || '', updatedAt: new Date().toISOString() };
-                    // Đồng bộ 2 chiều từ Thu Chi -> Kho
                     const linkedInv = (db.inventory || []).find(iv => iv.linkedFinId === prev.id || (prev.linkedInvId && iv.id === prev.linkedInvId));
                     if (linkedInv) {
                         linkedInv.date = date;
@@ -2821,7 +2845,108 @@
             renderPensMap(); renderActiveBatches();
         }
 
-        // ==================== TAB 3: KHO (ĐỒNG BỘ 2 CHIỀU THẬT + FEFO + KIỂM KÊ + TRẢ HÀNG) ====================
+        // ==================== TAB 3: KHO (ĐỒNG BỘ 2 CHIỀU THẬT + FEFO + KIỂM KÊ + TRẢ HÀNG + CHI TIẾT MẶT HÀNG) ====================
+        function openInvItemDetailModal(name, unit) {
+            const key = `${String(name || '').trim().toLowerCase()}|${unit}`;
+            activeInvDetailKey = key;
+            const stockItem = calcInventoryStock().find(it => `${it.name.trim().toLowerCase()}|${it.unit}` === key);
+            const hist = (db.inventory || [])
+                .filter(it => `${String(it.name || '').trim().toLowerCase()}|${it.unit}` === key)
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            document.getElementById('invDetailTitle').textContent = stockItem ? stockItem.name : name;
+            document.getElementById('invDetailSub').textContent = `${stockItem ? stockItem.group : 'Vật tư'} • Đơn vị: ${unit}${stockItem && stockItem.kgPerUnit ? ` • ${stockItem.kgPerUnit} kg/${unit}` : ''}`;
+
+            let sumIn = 0, sumOutFarm = 0, sumSell = 0, sumAdj = 0;
+            hist.forEach(it => {
+                const q = Number(it.qty) || 0;
+                if (it.isAdjust) sumAdj += (it.type === 'in' ? q : -q);
+                else if (it.isReturn) sumAdj += (it.type === 'in' ? q : -q);
+                else if (it.type === 'in') sumIn += q;
+                else if (it.isSale) sumSell += q;
+                else sumOutFarm += q;
+            });
+            const r2 = n => Math.round(n * 100) / 100;
+            const curQty = stockItem ? stockItem.qty : 0;
+            const avgPrice = stockItem ? (stockItem.price || 0) : 0;
+            const totalVal = Math.max(0, curQty) * avgPrice;
+            const today = todayStr();
+            const dExp = (stockItem && stockItem.expiry) ? daysDiff(today, stockItem.expiry) : null;
+            const expHtml = (stockItem && stockItem.expiry)
+                ? `<div class="px-2.5 py-1.5 rounded-lg ${dExp !== null && dExp <= 30 ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-slate-50 border-slate-200 text-slate-600'} border text-[11px] font-bold">⏳ HSD sớm nhất (FEFO): ${fmtDateVN(stockItem.expiry)}${dExp !== null ? ` (${dExp < 0 ? 'Đã hết hạn!' : `còn ${dExp} ngày`})` : ''}</div>`
+                : '';
+
+            document.getElementById('invDetailSummary').innerHTML = `
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                        <div class="text-[10px] font-semibold text-emerald-800">Tồn hiện tại</div>
+                        <div class="text-lg font-extrabold ${stockItem && curQty <= stockItem.minAlert ? 'text-rose-600' : 'theme-text'}">${curQty} ${unit}</div>
+                        ${stockItem && stockItem.kgPerUnit > 0 && curQty > 0 ? `<div class="text-[10px] text-emerald-700/80 font-semibold">~${(curQty * stockItem.kgPerUnit).toLocaleString('vi-VN')} kg</div>` : ''}
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 money-only">
+                        <div class="text-[10px] font-semibold text-slate-500">Giá vốn BQ</div>
+                        <div class="text-sm font-extrabold text-slate-800">${fmtMoney(avgPrice)}</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">Giá trị tồn: <b>${fmtMoney(totalVal)}</b></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-4 gap-1 text-center text-[10px]">
+                    <div class="p-1.5 rounded-lg bg-emerald-50 border border-emerald-100"><div class="text-emerald-700">Đã nhập</div><div class="font-extrabold text-emerald-800">+${r2(sumIn)}</div></div>
+                    <div class="p-1.5 rounded-lg bg-amber-50 border border-amber-100"><div class="text-amber-800">Xuất trại</div><div class="font-extrabold text-amber-900">-${r2(sumOutFarm)}</div></div>
+                    <div class="p-1.5 rounded-lg bg-indigo-50 border border-indigo-100"><div class="text-indigo-700">Đã bán</div><div class="font-extrabold text-indigo-800">-${r2(sumSell)}</div></div>
+                    <div class="p-1.5 rounded-lg bg-slate-100 border border-slate-200"><div class="text-slate-600">KK/Trả</div><div class="font-extrabold text-slate-800">${sumAdj > 0 ? '+' : ''}${r2(sumAdj)}</div></div>
+                </div>
+                ${expHtml}
+                <div class="text-[10px] text-slate-400">Ngưỡng báo sắp hết: ≤ <b>${stockItem ? stockItem.minAlert : 5} ${unit}</b></div>
+            `;
+
+            const safeName = (stockItem ? stockItem.name : name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const safeUnit = unit.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const safeGrp = (stockItem ? stockItem.group : 'Cám').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            document.getElementById('invDetailQuickActions').innerHTML = `
+                <button type="button" onclick="closeInvItemDetailModal();quickInvAction('${safeName}','${safeUnit}','${safeGrp}',${avgPrice},'in')" class="owner-only flex-1 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold">+ Nhập</button>
+                <button type="button" onclick="closeInvItemDetailModal();quickInvAction('${safeName}','${safeUnit}','${safeGrp}',${avgPrice},'out')" class="flex-1 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-extrabold">- Xuất</button>
+                <button type="button" onclick="closeInvItemDetailModal();quickInvAction('${safeName}','${safeUnit}','${safeGrp}',${avgPrice},'sell')" class="money-only flex-1 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-[11px] font-extrabold">💰 Bán</button>
+                <button type="button" onclick="closeInvItemDetailModal();openInvAdjustModal('${safeName}','${safeUnit}','${safeGrp}',${curQty},${avgPrice})" class="owner-only px-2.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-[11px] font-bold">📋 KK</button>
+            `;
+
+            document.getElementById('invDetailHistCount').textContent = `${hist.length} phiếu`;
+            const listEl = document.getElementById('invDetailHistList');
+            if (hist.length === 0) {
+                listEl.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-400">Chưa có phiếu nhập/xuất nào.</div>';
+            } else {
+                listEl.innerHTML = hist.map(item => {
+                    const isIn = item.type === 'in';
+                    const badgeLabel = item.isReturn ? `↩️ Trả (${isIn ? '+' : '-'}${item.qty})` : (item.isAdjust ? `📋 KK (${isIn ? '+' : '-'}${item.qty})` : (isIn ? `+ Nhập ${item.qty}` : (item.isSale ? `💰 Bán ${item.qty}` : `- Xuất ${item.qty}`)));
+                    const badgeCls = item.isReturn ? 'bg-purple-100 text-purple-800' : (item.isAdjust ? 'bg-slate-200 text-slate-700' : (isIn ? 'bg-emerald-100 text-emerald-800' : (item.isSale ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-900')));
+                    const priceInfo = item.isSale && item.sellPrice ? `Giá bán: ${fmtMoney(item.sellPrice)}` : (item.price > 0 ? `Giá: ${fmtMoney(item.price)}` : '');
+                    const srcBadge = item.linkedFinId ? ' • 🔗 Thu Chi' : (item.linkedPenId ? ' • 🐷 Ô chuồng' : '');
+                    return `
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${badgeCls}">${badgeLabel} ${item.unit}</span>
+                                <span class="text-[10px] font-semibold text-slate-400 shrink-0">${fmtDateVN(item.date)}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-700">
+                                ${item.customer ? `<b>Khách:</b> ${item.customer} • ` : ''}${item.note || 'Không có ghi chú'}
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-0.5">
+                                <span class="text-[10px] text-slate-500 money-only">${priceInfo}${item.expiry ? ` • HSD: ${fmtDateVN(item.expiry)}` : ''}${srcBadge}</span>
+                                <div class="flex items-center gap-2 shrink-0 owner-only">
+                                    ${item.isSale ? `<button type="button" onclick="copySaleInvoiceZalo('${item.id}')" class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">📋 Zalo</button>` : ''}
+                                    ${(!item.isAdjust && !item.isReturn) ? `<button type="button" onclick="closeInvItemDetailModal();editInventory('${item.id}')" class="text-[10px] font-semibold text-blue-600">Sửa</button>` : ''}
+                                    <button type="button" onclick="deleteInventory('${item.id}')" class="text-[10px] font-semibold text-rose-500">Xóa</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('invItemDetailModal').classList.remove('hidden');
+        }
+        function closeInvItemDetailModal() {
+            activeInvDetailKey = null;
+            document.getElementById('invItemDetailModal').classList.add('hidden');
+        }
         function setInvType(type) {
             const workerMode = document.body.classList.contains('worker-mode');
             if (workerMode && (type === 'in' || type === 'sell')) type = 'out';
@@ -2968,7 +3093,6 @@
                             if (linkedFin.paymentMethod !== 'Công nợ') linkedFin.paidAmount = newTotal;
                         }
                     } else if (linkedFin && prev.linkedFinId) {
-                        // Đồng bộ 2 chiều thật từ Kho -> Thu Chi gốc
                         const newTotal = Math.round(qty * price);
                         linkedFin.date = date; linkedFin.qty = qty; linkedFin.unit = unit; linkedFin.price = price; linkedFin.total = newTotal; linkedFin.note = name;
                         if (linkedFin.paymentMethod !== 'Công nợ') linkedFin.paidAmount = newTotal;
@@ -3037,7 +3161,9 @@
                 addAuditLog('Xóa phiếu kho', `${item.name} (${item.qty} ${item.unit}, ${fmtDateVN(item.date)})`);
                 db.inventory = db.inventory.filter(x => x.id !== id);
                 if (linkedFin) db.finance = db.finance.filter(f => f.id !== linkedFin.id);
-                saveDB(); renderAll(); showToast(linkedFin ? 'Đã xóa phiếu kho & phiếu Thu Chi liên kết' : 'Đã xóa phiếu kho');
+                saveDB(); renderAll();
+                if (activeInvDetailKey) openInvItemDetailModal(item.name, item.unit);
+                showToast(linkedFin ? 'Đã xóa phiếu kho & phiếu Thu Chi liên kết' : 'Đã xóa phiếu kho');
             });
         }
         function openInvReturnModal(name, unit, group, avgPrice) {
@@ -3147,7 +3273,7 @@
                         const safeName = it.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'"), safeUnit = it.unit.replace(/\\/g, '\\\\').replace(/'/g, "\\'"), safeGrp = (it.group || 'Cám').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                         const expTag = it.expiry ? (expSoon ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">${dExp < 0 ? 'Hết HSD!' : `HSD còn ${dExp} ngày`}</span>` : ` • HSD: ${fmtDateVN(it.expiry)}`) : '';
                         const kgInfo = (it.kgPerUnit > 0 && it.qty > 0) ? ` (~${(it.qty * it.kgPerUnit).toLocaleString('vi-VN')}kg)` : '';
-                        return `<div class="p-3 rounded-2xl bg-slate-50 border ${low || expSoon ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200/80'} space-y-2"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="font-extrabold text-slate-800 truncate">${it.name}</div><div class="text-[10px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1">${it.group}${it.price > 0 ? `<span class="money-only"> • GV BQ: <b>${fmtMoney(it.price)}</b></span>` : ''}${expTag}</div></div><span class="text-sm font-extrabold ${low ? 'text-rose-600' : 'theme-text'} shrink-0 text-right">${it.qty} ${it.unit}${low ? ' ⚠️' : ''}<div class="text-[9px] font-semibold text-slate-400">${kgInfo}</div></span></div><div class="flex items-center gap-1 pt-1 border-t border-slate-200/60 flex-wrap"><button type="button" onclick="quickInvAction('${safeName}','${safeUnit}','${safeGrp}',${it.price || 0},'in')" class="owner-only flex-1 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-extrabold active:scale-95">+ Nhập</button><button type="button" onclick="quickInvAction('${safeName}','${safeUnit}','${safeGrp}',${it.price || 0},'out')" class="flex-1 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-extrabold active:scale-95">- Xuất</button><button type="button" onclick="quickInvAction('${safeName}','${safeUnit}','${safeGrp}',${it.price || 0},'sell')" class="money-only flex-1 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-extrabold active:scale-95">💰 Bán</button><button type="button" onclick="openInvReturnModal('${safeName}','${safeUnit}','${safeGrp}',${it.price || 0})" class="owner-only px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-[10px] font-bold active:scale-95">↩️ Trả</button><button type="button" onclick="openInvAdjustModal('${safeName}','${safeUnit}','${safeGrp}',${it.qty},${it.price || 0})" class="owner-only px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-[10px] font-bold active:scale-95">📋 Kiểm kê</button></div></div>`;
+                        return `<div class="p-3 rounded-2xl bg-slate-50 border ${low || expSoon ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200/80'} space-y-2"><div onclick="openInvItemDetailModal('${safeName}','${safeUnit}')" class="flex items-start justify-between gap-2 cursor-pointer active:opacity-70 transition"><div class="min-w-0"><div class="font-extrabold text-slate-800 truncate flex items-center gap-1"><span>${it.name}</span><span class="text-slate-400 text-xs">›</span></div><div class="text-[10px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1">${it.group}${it.price > 0 ? `<span class="money-only"> • GV BQ: <b>${fmtMoney(it.price)}</b></span>` : ''}${expTag}</div></div><span class="text-sm font-extrabold ${low ? 'text-rose-600' : 'theme-text'} shrink-0 text-right">${it.qty} ${it.unit}${low ? ' ⚠️' : ''}<div class="text-[9px] font-semibold text-slate-400">${kgInfo}</div></span></div><div class="flex items-center gap-1 pt-1 border-t border-slate-200/60 flex-wrap"><button type="button" onclick="quickInvAction('${safeName}','${safeUnit}','${safeGrp}',${it.price || 0},'in')" class="owner-only flex-1 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-extrabold active:scale-95">+ Nhập</button><button type="button" onclick="quickInvAction('${safeName}','${safeUnit}','${safeGrp}',${it.price || 0},'out')" class="flex-1 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-extrabold active:scale-95">- Xuất</button><button type="button" onclick="quickInvAction('${safeName}','${safeUnit}','${safeGrp}',${it.price || 0},'sell')" class="money-only flex-1 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-extrabold active:scale-95">💰 Bán</button><button type="button" onclick="openInvReturnModal('${safeName}','${safeUnit}','${safeGrp}',${it.price || 0})" class="owner-only px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-[10px] font-bold active:scale-95">↩️ Trả</button><button type="button" onclick="openInvAdjustModal('${safeName}','${safeUnit}','${safeGrp}',${it.qty},${it.price || 0})" class="owner-only px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-[10px] font-bold active:scale-95">📋 Kiểm kê</button></div></div>`;
                     }).join('');
             }
             const qSearch = (document.getElementById('invHistorySearch')?.value || '').trim().toLowerCase(), qFilter = document.getElementById('invHistoryFilter')?.value || 'all';
@@ -3690,7 +3816,7 @@
             unsubSnapshot = onSnapshot(doc(fbDb, 'users', uid), (snap) => {
                 if (!snap.exists() || (snap.metadata && snap.metadata.hasPendingWrites)) return;
                 const d = snap.data();
-                if (d && d.chunkedMode) return; // dữ liệu đang lưu theo chunks
+                if (d && d.chunkedMode) return;
                 const cloudData = normalizeCloudPayload(d); if (!cloudData) return;
                 isApplyingRemote = true;
                 try {
@@ -3789,7 +3915,6 @@
         async function pullFromCloud(uid) {
             if (!fbDb || !uid) return;
             try {
-                // Thử đọc theo chunks trước
                 try {
                     const chunkSnap = await getDocs(collection(fbDb, 'users', uid, 'chunks'));
                     if (!chunkSnap.empty) {

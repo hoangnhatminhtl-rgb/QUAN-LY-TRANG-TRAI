@@ -102,7 +102,7 @@
                         <div class="min-w-0">
                             <label class="block text-[11px] font-semibold text-slate-500 mb-1">Khu vực</label>
                             <select id="finArea" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-emerald-500">
-                                <option value="Khu Nái & Đực giống">Khu Nái &amp; Đực giống</option>
+                                <option value="Khu Nái & Đực giống">Khu Nái &amp; Chuồng đực</option>
                                 <option value="Khu Hậu bị">Khu Hậu bị</option>
                                 <option value="Khu Lợn con">Khu Lợn con</option>
                                 <option value="Khu Lợn thịt">Khu Lợn thịt</option>
@@ -180,9 +180,18 @@
                             <option value="Tiền mặt">Tiền mặt</option>
                             <option value="Công nợ">Công nợ (Chưa thanh toán / Trả trước 1 phần)</option>
                         </select>
-                        <div id="finPrepaidBox" class="hidden mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
-                            <label class="block text-[11px] font-semibold text-amber-900">Số tiền đã trả trước / khách đưa trước (đ) — bỏ trống nếu nợ 100%</label>
-                            <input type="text" inputmode="numeric" id="finPrepaidAmount" placeholder="0" oninput="formatNumInput(this)" class="px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm font-bold text-slate-800" />
+                        <div id="finPrepaidBox" class="hidden mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-amber-900 mb-1">Số tiền đã trả trước / khách đưa trước (đ) — bỏ trống nếu nợ 100%</label>
+                                <input type="text" inputmode="numeric" id="finPrepaidAmount" placeholder="0" oninput="formatNumInput(this)" class="px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm font-bold text-slate-800" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-amber-900 mb-1">Hình thức trả trước</label>
+                                <select id="finPrepaidMethod" class="px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-slate-800">
+                                    <option value="Chuyển khoản">Chuyển khoản (Ngân hàng)</option>
+                                    <option value="Tiền mặt">Tiền mặt</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
@@ -264,7 +273,10 @@
 
             <div id="finSubList" class="hidden space-y-2.5">
                 <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/70 grid grid-cols-[1fr_132px] gap-2">
-                    <input type="text" id="finSearch" oninput="renderFinance()" placeholder="🔍 Tìm khách, nội dung, mã lô..." class="px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800" />
+                    <div class="relative min-w-0">
+                        <input type="text" id="finSearch" oninput="renderFinance()" placeholder="🔍 Tìm khách, nội dung, mã lô..." class="px-3 py-2 pr-8 rounded-xl border border-slate-200 text-xs text-slate-800" />
+                        <button type="button" onclick="document.getElementById('finSearch').value='';renderFinance();" aria-label="Xóa tìm kiếm" class="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 text-[11px] font-bold flex items-center justify-center">×</button>
+                    </div>
                     <select id="finFilter" onchange="renderFinance()" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">
                         <option value="all">Tất cả</option>
                         <option value="debt">Công nợ</option>
@@ -277,7 +289,7 @@
             </div>
         </section>
 
-        <!-- ==================== TAB 2: ĐÀN LỢN (ƯU TIÊN SƠ ĐỒ Ô CHUỒNG LÊN TRÊN CÙNG) ==================== -->
+        <!-- ==================== TAB 2: ĐÀN LỢN ==================== -->
         <section id="tab-herd" class="tab-panel space-y-3">
             <div id="ownerQuickBoard" class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 space-y-2">
                 <div class="flex items-center justify-between">
@@ -312,7 +324,6 @@
                 <div id="lowStockAlertChips" class="flex flex-wrap gap-1.5"></div>
             </div>
 
-            <!-- Đẩy SƠ ĐỒ Ô CHUỒNG lên cao để công nhân mở app là chạm ngay -->
             <div class="bg-white rounded-2xl p-3.5 shadow-sm border-2 border-emerald-200 space-y-3">
                 <div class="flex items-center justify-between gap-2">
                     <div class="min-w-0">
@@ -329,6 +340,7 @@
                     <button type="button" data-pfilter="Chuồng cai sữa" onclick="setPenFilter('Chuồng cai sữa')" class="pen-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 shrink-0">Cai sữa</button>
                     <button type="button" data-pfilter="Lợn thịt" onclick="setPenFilter('Lợn thịt')" class="pen-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 shrink-0">Thịt</button>
                     <button type="button" data-pfilter="Nái" onclick="setPenFilter('Nái')" class="pen-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 shrink-0">Nái/HB</button>
+                    <button type="button" data-pfilter="Đực giống" onclick="setPenFilter('Đực giống')" class="pen-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 shrink-0">Chuồng đực</button>
                 </div>
                 <div id="penZoneFilterRow" class="hidden flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
                 <div id="penGridContainer" class="grid grid-cols-2 gap-2.5"></div>
@@ -345,15 +357,15 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-5 gap-1.5">
+            <div class="grid grid-cols-3 gap-1.5">
                 <div class="bg-white rounded-xl p-2 text-center shadow-sm border border-slate-200/70"><div class="text-[10px] font-semibold text-slate-500">Nái</div><div id="herdAreaNai" class="text-sm font-extrabold text-slate-800">0</div></div>
+                <div class="bg-indigo-50 rounded-xl p-2 text-center shadow-sm border border-indigo-200"><div class="text-[10px] font-semibold text-indigo-800">Chuồng đực</div><div id="herdAreaDucGiong" class="text-sm font-extrabold text-indigo-700">0</div></div>
                 <div class="bg-white rounded-xl p-2 text-center shadow-sm border border-slate-200/70"><div class="text-[10px] font-semibold text-slate-500">Hậu bị</div><div id="herdAreaHauBi" class="text-sm font-extrabold text-slate-800">0</div></div>
                 <div class="bg-emerald-50 rounded-xl p-2 text-center shadow-sm border border-emerald-200"><div class="text-[10px] font-semibold text-emerald-800 truncate">Ch.Đẻ</div><div id="herdAreaChuongDe" class="text-sm font-extrabold text-emerald-700">0</div><div id="herdAreaFarrowSows" class="text-[9px] font-bold text-emerald-700/80 truncate">0 nái mẹ</div></div>
                 <div class="bg-blue-50 rounded-xl p-2 text-center shadow-sm border border-blue-200"><div class="text-[10px] font-semibold text-blue-800 truncate">Cai sữa</div><div id="herdAreaCaiSua" class="text-sm font-extrabold text-blue-700">0</div></div>
                 <div class="bg-white rounded-xl p-2 text-center shadow-sm border border-slate-200/70"><div class="text-[10px] font-semibold text-slate-500">Thịt</div><div id="herdAreaLonThit" class="text-sm font-extrabold text-slate-800">0</div></div>
             </div>
 
-            <!-- Tách trạng thái đàn Nái cho trại 400-500 nái -->
             <details class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
                 <summary class="px-3.5 py-3 flex items-center justify-between cursor-pointer">
                     <span class="text-xs font-extrabold text-slate-800">🤰 Phân loại trạng thái đàn Nái (400–500 nái)</span>
@@ -521,9 +533,18 @@
                             <option value="Công nợ">Ghi nợ (Công nợ khách)</option>
                         </select>
                     </div>
-                    <div id="invSellPrepaidBox" class="hidden">
-                        <label class="block text-[10px] font-semibold text-amber-900 mb-1">Khách trả trước (đ) — bỏ trống nếu nợ 100%</label>
-                        <input type="text" inputmode="numeric" id="invSellPrepaidAmount" placeholder="0" oninput="formatNumInput(this)" class="px-2.5 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-slate-800" />
+                    <div id="invSellPrepaidBox" class="hidden space-y-2">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-amber-900 mb-1">Khách trả trước (đ) — bỏ trống nếu nợ 100%</label>
+                            <input type="text" inputmode="numeric" id="invSellPrepaidAmount" placeholder="0" oninput="formatNumInput(this)" class="px-2.5 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-slate-800" />
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-amber-900 mb-1">Hình thức trả trước</label>
+                            <select id="invSellPrepaidMethod" class="px-2.5 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-slate-800">
+                                <option value="Tiền mặt">Tiền mặt</option>
+                                <option value="Chuyển khoản">Chuyển khoản (Ngân hàng)</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
@@ -582,7 +603,10 @@
                     <span id="invHistoryCount" class="text-[10px] font-bold text-slate-400">0 phiếu</span>
                 </div>
                 <div class="grid grid-cols-[1fr_118px] gap-2">
-                    <input type="text" id="invHistorySearch" oninput="renderInventory()" placeholder="🔍 Tìm tên cám / thuốc / khách..." class="px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800" />
+                    <div class="relative min-w-0">
+                        <input type="text" id="invHistorySearch" oninput="renderInventory()" placeholder="🔍 Tìm tên cám / thuốc / khách..." class="px-3 py-2 pr-8 rounded-xl border border-slate-200 text-xs text-slate-800" />
+                        <button type="button" onclick="document.getElementById('invHistorySearch').value='';renderInventory();" aria-label="Xóa tìm kiếm" class="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 text-[11px] font-bold flex items-center justify-center">×</button>
+                    </div>
                     <select id="invHistoryFilter" onchange="renderInventory()" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">
                         <option value="all">Tất cả loại</option>
                         <option value="in">Chỉ Nhập</option>
@@ -803,14 +827,13 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h2 class="text-sm font-bold text-slate-800">⚙️ Cài đặt &amp; Giao diện</h2>
-                        <span id="appVersionBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">v2.4.0</span>
+                        <span id="appVersionBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">v2.4.5</span>
                     </div>
                     <p class="text-[11px] text-slate-500">Tùy chỉnh người dùng, màu sắc, bảo mật và sao lưu</p>
                 </div>
                 <button type="button" onclick="switchTab('finance')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-[11px] font-bold text-slate-700">← Về sổ</button>
             </div>
 
-            <!-- Tên người thao tác để gắn vào Audit Log -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-2">
                 <h3 class="text-xs font-bold text-slate-700">👤 Tên người đang dùng máy này (gắn vào Audit Log)</h3>
                 <div class="flex gap-2">
@@ -851,7 +874,7 @@
                 <button type="button" onclick="openPinSetupModal()" class="w-full py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">🔒 Thiết lập / Tắt mã khóa PIN 4 số</button>
                 <button type="button" onclick="clearOldImagesConfirm()" class="w-full py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">🧹 Dọn ảnh hóa đơn cũ (giữ nguyên sổ)</button>
                 <button type="button" onclick="forceAppUpdate()" class="w-full py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-800 active:scale-95 transition">🔄 Tải bản mới nhất (Cập nhật app)</button>
-                <p id="appVersionText" class="text-[11px] text-center font-semibold text-slate-400">Phiên bản: v2.4.0 • Cập nhật 30/12/2026</p>
+                <p id="appVersionText" class="text-[11px] text-center font-semibold text-slate-400">Phiên bản: v2.4.5 • Cập nhật 30/12/2026</p>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <button type="button" onclick="exportBackupJSON()" class="py-2.5 rounded-xl theme-btn-primary text-xs font-bold">Sao lưu (.json)</button>
                     <label class="py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 text-center cursor-pointer">Khôi phục (.json)<input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" /></label>
@@ -876,7 +899,6 @@
         </div>
     </nav>
 
-    <!-- Toast hỗ trợ nút Hoàn tác (Undo 5s) -->
     <div id="toast" class="fixed toast-safe-top left-1/2 -translate-x-1/2 z-[70] hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg max-w-[92vw] flex items-center gap-2.5">
         <span id="toastText" class="text-center"></span>
         <button type="button" id="toastUndoBtn" onclick="executeLastUndo()" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[11px] font-extrabold shrink-0">Hoàn tác</button>
@@ -931,9 +953,19 @@
                     <input type="checkbox" id="invReturnSyncFin" checked onchange="document.getElementById('invReturnAmtBox').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-emerald-600" />
                     <span>Tự động ghi hoàn tiền / giảm nợ bên <b>Thu Chi</b></span>
                 </label>
-                <div id="invReturnAmtBox">
-                    <label class="block text-[10px] font-semibold text-amber-800 mb-1">Số tiền hoàn lại / giảm nợ (đ)</label>
-                    <input type="text" inputmode="numeric" id="invReturnAmount" placeholder="0" oninput="formatNumInput(this)" class="px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-slate-800" />
+                <div id="invReturnAmtBox" class="space-y-2">
+                    <div>
+                        <label class="block text-[10px] font-semibold text-amber-800 mb-1">Số tiền hoàn lại / giảm nợ (đ)</label>
+                        <input type="text" inputmode="numeric" id="invReturnAmount" placeholder="0" oninput="formatNumInput(this)" class="px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-slate-800" />
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-amber-800 mb-1">Hình thức hoàn / trừ</label>
+                        <select id="invReturnPaymentMethod" class="px-2.5 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-slate-800">
+                            <option value="Tiền mặt">Tiền mặt</option>
+                            <option value="Chuyển khoản">Chuyển khoản (Ngân hàng)</option>
+                            <option value="Công nợ">Trừ công nợ (chưa đưa tiền)</option>
+                        </select>
+                    </div>
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-2 pt-1">
@@ -1017,7 +1049,7 @@
             <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-slate-800">🏠 Thêm ô chuồng nhanh</h3><button type="button" onclick="closeAddPenModal()" class="text-xs font-bold text-slate-400">Đóng</button></div>
             <div class="grid grid-cols-2 gap-2.5">
                 <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Tên ô</label><input type="text" id="newPenName" placeholder="VD: Đẻ A1" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-800" /></div>
-                <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Loại chuồng</label><select id="newPenType" onchange="toggleAddPenTypeFields()" class="px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800"><option value="Chuồng đẻ">Chuồng đẻ</option><option value="Chuồng cai sữa">Chuồng cai sữa</option><option value="Lợn thịt">Lợn thịt</option><option value="Nái">Nái</option><option value="Hậu bị">Hậu bị</option></select></div>
+                <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Loại chuồng</label><select id="newPenType" onchange="toggleAddPenTypeFields()" class="px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800"><option value="Chuồng đẻ">Chuồng đẻ</option><option value="Chuồng cai sữa">Chuồng cai sữa</option><option value="Lợn thịt">Lợn thịt</option><option value="Nái">Nái</option><option value="Đực giống">Chuồng đực</option><option value="Hậu bị">Hậu bị</option></select></div>
             </div>
             <div>
                 <label class="block text-[11px] font-semibold text-slate-500 mb-1">Dãy / Nhà chuồng (tùy chọn để gom nhóm)</label>
@@ -1193,7 +1225,6 @@
                     <button type="button" onclick="clearPenPhoto()" class="text-[11px] font-bold text-rose-600 shrink-0">Gỡ ảnh</button>
                 </div>
             </div>
-            <!-- Lịch sử riêng từng ô -->
             <details class="rounded-xl bg-slate-50 border border-slate-200 overflow-hidden">
                 <summary class="px-3 py-2.5 flex items-center justify-between text-[11px] font-bold text-slate-700 cursor-pointer"><span>📜 Lịch sử biến động ô này (10 lần gần nhất)</span><span id="penHistoryCountBadge" class="text-[10px] text-slate-400">0</span></summary>
                 <div id="penHistoryList" class="px-3 pb-3 pt-1.5 space-y-1.5 border-t border-slate-200 text-[11px] text-slate-600 max-h-48 overflow-y-auto">Chưa có biến động nào cho ô này.</div>
@@ -1298,6 +1329,13 @@
             <h3 class="text-sm font-bold text-slate-800">💰 Thanh toán công nợ</h3>
             <p id="payDebtRemainText" class="text-xs text-amber-700 font-bold"></p>
             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Số tiền trả / thu đợt này (đ)</label><input type="text" inputmode="numeric" id="payDebtAmountInput" oninput="formatNumInput(this)" class="px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-800" /></div>
+            <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Hình thức thanh toán</label>
+                <select id="payDebtMethodInput" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800">
+                    <option value="Chuyển khoản">Chuyển khoản (Ngân hàng)</option>
+                    <option value="Tiền mặt">Tiền mặt</option>
+                </select>
+            </div>
             <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Ngày thanh toán</label><input type="date" id="payDebtDateInput" class="px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-800" /></div>
             <div id="payDebtHistoryBox" class="hidden space-y-1 pt-2 border-t border-slate-100"><div class="text-[11px] font-bold text-slate-600">Lịch sử các đợt trước:</div><div id="payDebtHistoryList" class="text-[11px] text-slate-500 space-y-0.5 max-h-24 overflow-y-auto"></div></div>
             <div class="grid grid-cols-2 gap-2">
@@ -1370,7 +1408,7 @@
     </div>
 
     <script>
-        const APP_VERSION = 'v2.4.0';
+        const APP_VERSION = 'v2.4.5';
         const APP_BUILD_DATE = '30/12/2026';
 
         function todayStr() {
@@ -1474,6 +1512,7 @@
         };
 
         let db = getEmptyDB();
+        let currentTabName = 'finance';
         let currentRuleTab = 'birth', draftScheduleRules = null, currentEntryType = 'expense', editingFinId = null, editingInvId = null, currentFinImageData = '';
         let confirmCallback = null, payingDebtId = null, activeSplitBatch = '', activeSplitRemain = 0, activeBatchActionId = null;
         let currentPenFilter = 'all', currentPenZoneFilter = 'all', activePenId = null, activePenQuickAction = '', activePenQuickTarget = 'piglet', currentDebtReconcileTab = 'recv';
@@ -1552,6 +1591,7 @@
             if (!Array.isArray(db.pens)) db.pens = [];
             const defaultTypes = [
                 { type: 'Nái', name: 'Nái' },
+                { type: 'Đực giống', name: 'Chuồng đực' },
                 { type: 'Hậu bị', name: 'Hậu bị' },
                 { type: 'Chuồng đẻ', name: 'Chuồng đẻ' },
                 { type: 'Chuồng cai sữa', name: 'Chuồng cai sữa' },
@@ -1580,8 +1620,18 @@
         function saveLocalOnly() { try { localStorage.setItem(window.activeStorageKey || 'quan_ly_trang_trai_db_v1', JSON.stringify(db)); } catch (e) {} }
         window.saveLocalOnly = saveLocalOnly;
         function saveDB() { saveLocalOnly(); if (typeof window.pushToCloud === 'function') window.pushToCloud(); }
+        function renderActiveTab(tabName = currentTabName) {
+            if (tabName === 'finance') renderFinance();
+            else if (tabName === 'herd') renderHerd();
+            else if (tabName === 'inventory') renderInventory();
+            else if (tabName === 'schedule') renderSchedule();
+            else if (tabName === 'report') renderReport();
+            else if (tabName === 'settings') { renderAuditLog(); checkBackupReminder(); }
+        }
         function renderAll() { renderFinance(); renderHerd(); renderInventory(); renderSchedule(); renderReport(); renderAuditLog(); checkBackupReminder(); }
         function switchTab(tabName) {
+            if (tabName === currentTabName && document.getElementById('tab-' + tabName)?.classList.contains('active')) return;
+            currentTabName = tabName;
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
             const target = document.getElementById('tab-' + tabName); if (target) target.classList.add('active');
             document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1590,8 +1640,8 @@
             });
             const gearBtn = document.getElementById('btnOpenSettings');
             if (gearBtn) gearBtn.className = (tabName === 'settings' ? 'w-8 h-8 rounded-lg bg-white theme-text text-sm flex items-center justify-center shadow-sm active:scale-95 transition money-only' : 'w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 text-white text-sm flex items-center justify-center shadow-sm active:scale-95 transition money-only');
-            window.scrollTo({ top: 0, behavior: 'instant' });
-            renderAll();
+            window.scrollTo(0, 0);
+            requestAnimationFrame(() => renderActiveTab(tabName));
         }
 
         function applyWorkerModeUI(enabled) {
@@ -1658,33 +1708,50 @@
             chips.innerHTML = list.map(name => `<button type="button" onclick="toggleLowStockAlert('${name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center gap-1 active:scale-95"><span>${name}</span><span class="opacity-80">×</span></button>`).join('');
         }
 
-        // ==================== HELPER TÍNH KG/BAO THỰC TẾ CHO FCR ====================
-        function getFeedKgPerBag(feedName = '') {
-            const stock = calcInventoryStock();
+        function escapeRegex(str) {
+            return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+        function isNoteMatchingPen(noteText, penName) {
+            const name = String(penName || '').trim();
+            if (!name) return false;
+            const pattern = new RegExp(`(?:^|[^a-zA-Z0-9À-ỹ])ô\\s+${escapeRegex(name)}(?=$|[^a-zA-Z0-9À-ỹ])`, 'i');
+            return pattern.test(String(noteText || ''));
+        }
+        function getFeedKgPerBag(feedName = '', stockCache = null) {
+            const stock = stockCache || calcInventoryStock();
             if (feedName) {
                 const match = stock.find(it => it.name.trim().toLowerCase() === feedName.trim().toLowerCase() && it.kgPerUnit > 0);
                 if (match) return Number(match.kgPerUnit);
             }
-            const feedsWithKg = stock.filter(it => it.group === 'Cám' && it.kgPerUnit > 0);
-            if (feedsWithKg.length > 0) {
-                const sum = feedsWithKg.reduce((s, it) => s + Number(it.kgPerUnit), 0);
-                return Math.round((sum / feedsWithKg.length) * 100) / 100;
-            }
             return 25;
+        }
+        function getPenTotalFeedKg(pen, stockCache = null) {
+            if (!pen) return 0;
+            const stock = stockCache || calcInventoryStock();
+            const linkedInv = (db.inventory || []).filter(iv => iv.linkedPenId === pen.id && iv.group === 'Cám' && !iv.isAdjust && !iv.isReturn);
+            if (linkedInv.length > 0) {
+                let kg = 0;
+                linkedInv.forEach(iv => {
+                    const q = Number(iv.qty) || 0;
+                    const kgPer = getFeedKgPerBag(iv.name, stock);
+                    kg += (iv.type === 'out' ? q : -q) * kgPer;
+                });
+                if (kg > 0) return Math.round(kg * 100) / 100;
+            }
+            const totalBags = Object.values(pen.feedLog || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+            return Math.round(totalBags * 25 * 100) / 100;
         }
         function getPenRecentDeathCount(pen, days = 3) {
             if (!pen) return 0;
             const today = todayStr();
-            const nameKey = String(pen.name || '').trim().toLowerCase();
             const batchKey = String(pen.batch || '').trim().toLowerCase();
             let sum = 0;
             (db.herd || []).forEach(it => {
                 if (it.type !== 'death') return;
                 const dAgo = daysDiff(it.date, today);
                 if (dAgo === null || dAgo < 0 || dAgo >= days) return;
-                const noteLow = String(it.note || '').toLowerCase();
                 const bLow = String(it.batchCode || '').trim().toLowerCase();
-                if ((nameKey && noteLow.includes(`ô ${nameKey}`)) || (batchKey && bLow === batchKey)) {
+                if (isNoteMatchingPen(it.note, pen.name) || (batchKey && bLow === batchKey)) {
                     sum += Number(it.count) || 0;
                 }
             });
@@ -1770,6 +1837,7 @@
                         const url = await window.uploadImageToCloudStorage(dataUrl, 'invoices');
                         currentFinImageData = url || dataUrl;
                         if (url) { document.getElementById('finImagePreview').src = url; showToast('☁️ Đã lưu ảnh hóa đơn lên Cloud Storage!'); }
+                        else showToast('Chưa tải được lên Storage, tạm lưu ảnh trong sổ');
                     } else currentFinImageData = dataUrl;
                 };
                 img.src = e.target.result;
@@ -1789,21 +1857,20 @@
             const paymentMethod = document.getElementById('finPaymentMethod').value;
             if (total <= 0) { showToast('Vui lòng nhập số lượng và đơn giá lớn hơn 0'); return; }
             const effectiveUnitPrice = qty > 0 ? Math.round(total / qty) : price;
+            const nowIso = new Date().toISOString();
 
             if (editingFinId) {
                 const idx = db.finance.findIndex(x => x.id === editingFinId);
                 if (idx >= 0) {
                     const prev = db.finance[idx];
                     if (isMonthLocked(prev.date)) { showToast('Không thể sửa giao dịch thuộc tháng đã khóa sổ!'); return; }
-                    db.finance[idx] = { ...prev, type: currentEntryType, date, area, category, batchCode, note, qty, unit, price, discount: discVal, discountType: discType, discountAmount, grossTotal, total, paymentMethod, image: currentFinImageData || prev.image || '', updatedAt: new Date().toISOString() };
+                    const nextPaidAmount = paymentMethod === 'Công nợ' ? Math.min(total, Math.max(0, Number(prev.paidAmount) || 0)) : total;
+                    db.finance[idx] = { ...prev, type: currentEntryType, date, area, category, batchCode, note, qty, unit, price, discount: discVal, discountType: discType, discountAmount, grossTotal, total, paymentMethod, paidAmount: nextPaidAmount, image: currentFinImageData || prev.image || '', updatedAt: nowIso };
                     const linkedInv = (db.inventory || []).find(iv => iv.linkedFinId === prev.id || (prev.linkedInvId && iv.id === prev.linkedInvId));
                     if (linkedInv) {
-                        linkedInv.date = date;
-                        linkedInv.qty = qty;
-                        linkedInv.unit = unit;
-                        linkedInv.name = note || category;
+                        linkedInv.date = date; linkedInv.qty = qty; linkedInv.unit = unit; linkedInv.updatedAt = nowIso;
                         if (linkedInv.isSale) linkedInv.sellPrice = effectiveUnitPrice;
-                        else linkedInv.price = effectiveUnitPrice;
+                        else { linkedInv.name = note || category; linkedInv.price = effectiveUnitPrice; }
                     }
                     addAuditLog('Sửa Thu Chi', `${category} (${fmtDateVN(date)}): ${fmtMoney(prev.total)} → ${fmtMoney(total)}`);
                 }
@@ -1811,19 +1878,20 @@
             } else {
                 const entryId = genId('fin');
                 const prepaidInput = parseNum(document.getElementById('finPrepaidAmount')?.value);
+                const prepaidMethod = document.getElementById('finPrepaidMethod')?.value || 'Chuyển khoản';
                 const prepaid = paymentMethod === 'Công nợ' ? Math.min(total, Math.max(0, prepaidInput)) : total;
-                const initPayments = (paymentMethod === 'Công nợ' && prepaid > 0) ? [{ date, amount: prepaid }] : [];
+                const initPayments = (paymentMethod === 'Công nợ' && prepaid > 0) ? [{ date, amount: prepaid, method: prepaidMethod }] : [];
                 db.finance.unshift({
                     id: entryId, type: currentEntryType, date, area, category, batchCode, note, qty, unit, price,
                     discount: discVal, discountType: discType, discountAmount, grossTotal, total, paymentMethod,
-                    paidAmount: prepaid, payments: initPayments, image: currentFinImageData || '', createdAt: new Date().toISOString()
+                    paidAmount: prepaid, payments: initPayments, image: currentFinImageData || '', createdAt: nowIso, updatedAt: nowIso
                 });
                 if (currentEntryType === 'expense' && document.getElementById('finAutoInv').checked) {
                     db.inventory.unshift({
                         id: genId('inv'), date, type: 'in',
                         group: category.includes('Thuốc') ? 'Thuốc thú y' : 'Cám',
                         name: note || category, qty, unit,
-                        price: effectiveUnitPrice, minAlert: 5, linkedFinId: entryId
+                        price: effectiveUnitPrice, minAlert: 5, linkedFinId: entryId, createdAt: nowIso, updatedAt: nowIso
                     });
                     document.getElementById('finAutoInv').checked = false;
                 }
@@ -1847,14 +1915,14 @@
                     db.herd.unshift({
                         id: genId('herd'), date, type: 'sell',
                         area: targetArea, pigRole: targetArea === 'Nái' ? 'sow' : 'piglet',
-                        toArea: '', count: cnt, batchCode, note: note || `Bán theo phiếu ${category}`, linkedFinId: entryId
+                        toArea: '', count: cnt, batchCode, note: note || `Bán theo phiếu ${category}`, linkedFinId: entryId, updatedAt: nowIso
                     });
                     document.getElementById('finAutoHerd').checked = false;
                     document.getElementById('finAutoHerdCountBox').classList.add('hidden');
                 }
                 cancelEditFin(); showToast(discountAmount > 0 ? `Đã lưu (đã trừ CK ${fmtMoney(discountAmount)})!` : 'Đã lưu giao dịch!');
             }
-            saveDB(); renderAll();
+            saveDB(); renderActiveTab();
         }
         function editFinance(id) {
             const item = db.finance.find(x => x.id === id);
@@ -1902,13 +1970,14 @@
             if (isMonthLocked(date)) { showToast('Tháng này đã khóa sổ!'); return; }
             if (amount <= 0) { showToast('Vui lòng nhập số tiền chuyển lớn hơn 0'); return; }
             if (from === to) { showToast('Quỹ nguồn và quỹ đích phải khác nhau'); return; }
+            const nowIso = new Date().toISOString();
             db.finance.unshift({
                 id: genId('tr'), type: 'transfer', date, area: 'Chuyển quỹ nội bộ',
                 category: `${from} → ${to}`, note: note || `Chuyển từ ${from} sang ${to}`,
-                qty: 1, unit: 'Lần', price: amount, total: amount, paymentMethod: `${from} → ${to}`, paidAmount: amount, createdAt: new Date().toISOString()
+                qty: 1, unit: 'Lần', price: amount, total: amount, paymentMethod: `${from} → ${to}`, paidAmount: amount, createdAt: nowIso, updatedAt: nowIso
             });
             document.getElementById('trAmount').value = ''; document.getElementById('trNote').value = '';
-            saveDB(); renderAll(); showToast('Đã lưu chuyển quỹ!');
+            saveDB(); renderActiveTab(); showToast('Đã lưu chuyển quỹ!');
         }
         function deleteFinance(id) {
             const item = db.finance.find(x => x.id === id); if (!item) return;
@@ -1919,7 +1988,7 @@
                 addAuditLog('Xóa phiếu Thu Chi', `${item.category} (${fmtDateVN(item.date)}): ${fmtMoney(item.total)}${item.note ? ' — ' + item.note : ''}`);
                 db.finance = db.finance.filter(x => x.id !== id);
                 if (linkedInv) db.inventory = db.inventory.filter(iv => iv.id !== linkedInv.id);
-                saveDB(); renderAll(); showToast(linkedInv ? 'Đã xóa giao dịch & phiếu Kho liên kết' : 'Đã xóa giao dịch');
+                saveDB(); renderActiveTab(); showToast(linkedInv ? 'Đã xóa giao dịch & phiếu Kho liên kết' : 'Đã xóa giao dịch');
             });
         }
         function payDebt(id) {
@@ -1929,10 +1998,11 @@
             document.getElementById('payDebtRemainText').textContent = `Còn nợ: ${fmtMoney(remain)}`;
             document.getElementById('payDebtAmountInput').value = formatNumStr(remain);
             document.getElementById('payDebtDateInput').value = todayStr();
+            if (document.getElementById('payDebtMethodInput')) document.getElementById('payDebtMethodInput').value = 'Chuyển khoản';
             const histBox = document.getElementById('payDebtHistoryBox'), histList = document.getElementById('payDebtHistoryList');
             if (Array.isArray(item.payments) && item.payments.length > 0) {
                 histBox.classList.remove('hidden');
-                histList.innerHTML = item.payments.map(p => `<div>• ${fmtDateVN(p.date)}: <b>${fmtMoney(p.amount)}</b></div>`).join('');
+                histList.innerHTML = item.payments.map(p => `<div>• ${fmtDateVN(p.date)}: <b>${fmtMoney(p.amount)}</b>${p.method ? ` (${p.method})` : ''}</div>`).join('');
             } else histBox.classList.add('hidden');
             document.getElementById('payDebtModal').classList.remove('hidden');
         }
@@ -1940,11 +2010,14 @@
         function submitPayDebtModal() {
             const item = db.finance.find(x => x.id === payingDebtId); if (!item) return;
             const amt = parseNum(document.getElementById('payDebtAmountInput').value), pDate = document.getElementById('payDebtDateInput').value || todayStr();
+            const method = document.getElementById('payDebtMethodInput')?.value || 'Chuyển khoản';
             if (isNaN(amt) || amt <= 0) { showToast('Số tiền thanh toán phải lớn hơn 0'); return; }
             if (!Array.isArray(item.payments)) item.payments = [];
-            item.payments.push({ date: pDate, amount: amt });
+            item.payments.push({ date: pDate, amount: amt, method });
             item.paidAmount = Math.min(item.total, (item.paidAmount || 0) + amt);
-            closePayDebtModal(); saveDB(); renderAll(); showToast('Đã cập nhật thanh toán công nợ!');
+            item.updatedAt = new Date().toISOString();
+            addAuditLog(item.type === 'income' ? 'Thu công nợ' : 'Trả công nợ', `${item.customer || item.note || item.category}: ${fmtMoney(amt)} (${method})`);
+            closePayDebtModal(); saveDB(); renderActiveTab(); showToast(`Đã cập nhật thanh toán (${method})!`);
         }
         function renderFinance() {
             const container = document.getElementById('financeListContainer'), filter = document.getElementById('finFilter').value;
@@ -2003,9 +2076,7 @@
                 pregnant: Math.max(0, parseInt(document.getElementById('sbPregnant')?.value, 10) || 0),
                 cull: Math.max(0, parseInt(document.getElementById('sbCull')?.value, 10) || 0)
             };
-            saveDB();
-            renderSowBreakdownUI();
-            showToast('Đã lưu phân loại đàn nái!');
+            saveDB(); renderSowBreakdownUI(); showToast('Đã lưu phân loại đàn nái!');
         }
         function renderSowBreakdownUI(farrowSowsOverride = null) {
             const sb = db.sowBreakdown || { waiting: 0, mated: 0, pregnant: 0, cull: 0 };
@@ -2018,9 +2089,9 @@
             const badge = document.getElementById('sowBreakdownSumBadge');
             if (badge) badge.textContent = total > 0 ? `Tổng: ${total} nái ▾` : 'Chạm để mở ▾';
         }
-        function deleteHerd(id) { openConfirmModal('Xóa bản ghi này khỏi sổ đàn?', () => { db.herd = db.herd.filter(x => x.id !== id); saveDB(); renderAll(); showToast('Đã xóa bản ghi'); }); }
+        function deleteHerd(id) { openConfirmModal('Xóa bản ghi này khỏi sổ đàn?', () => { db.herd = db.herd.filter(x => x.id !== id); saveDB(); renderActiveTab(); showToast('Đã xóa bản ghi'); }); }
         function calcHerdByArea() {
-            const areas = { 'Nái': 0, 'Hậu bị': 0, 'Chuồng đẻ': 0, 'Chuồng cai sữa': 0, 'Lợn thịt': 0 };
+            const areas = { 'Nái': 0, 'Đực giống': 0, 'Hậu bị': 0, 'Chuồng đẻ': 0, 'Chuồng cai sữa': 0, 'Lợn thịt': 0 };
             let loss = 0, totalLitters = 0, totalLiveBirth = 0, totalPigletDeath = 0, farrowSows = 0;
             const pens = Array.isArray(db.pens) ? db.pens : [];
             const isSowEntry = (it) => it.pigRole === 'sow' || String(it.note || '').toLowerCase().includes('nái mẹ');
@@ -2131,7 +2202,7 @@
                 db.herd.unshift({ id: genId('herd'), date: startDate, type: 'move', pigRole: 'sow', area: 'Nái', toArea: 'Chuồng đẻ', count: sowCount, batchCode: batch, note: `Chuyển ${sowCount} nái mẹ sang Ô ${name}` });
             }
             db.pens.push({ id: genId('pen'), name, zone, type, count, sowCount, capacity, batch, startDate, cleanStatus: (count === 0 && sowCount === 0) ? 'dirty' : 'clean', symptoms: [], feedLog: {}, medWithdrawalDays: 14, photo: '', health: 'healthy', issue: '', updatedAt: todayStr() });
-            closeAddPenModal(); saveDB(); renderAll(); showToast(`Đã tạo ô ${name}!`);
+            closeAddPenModal(); saveDB(); renderActiveTab(); showToast(`Đã tạo ô ${name}!`);
         }
         function setPenFilter(f) {
             currentPenFilter = f;
@@ -2168,12 +2239,10 @@
         function renderPenHistoryList(p) {
             const listEl = document.getElementById('penHistoryList'), badge = document.getElementById('penHistoryCountBadge');
             if (!listEl || !badge || !p) return;
-            const nameKey = String(p.name || '').trim().toLowerCase();
             const batchKey = String(p.batch || '').trim().toLowerCase();
             const matched = (db.herd || []).filter(it => {
-                const noteLow = String(it.note || '').toLowerCase();
                 const bLow = String(it.batchCode || '').trim().toLowerCase();
-                return (nameKey && noteLow.includes(`ô ${nameKey}`)) || (batchKey && bLow === batchKey);
+                return isNoteMatchingPen(it.note, p.name) || (batchKey && bLow === batchKey);
             }).slice(0, 10);
             badge.textContent = matched.length;
             if (matched.length === 0) { listEl.innerHTML = 'Chưa có biến động nào cho ô này.'; return; }
@@ -2201,8 +2270,9 @@
             const p = (db.pens || []).find(x => x.id === penId); if (!p) return;
             activePenId = penId;
             const isFarrow = p.type === 'Chuồng đẻ';
+            const displayType = p.type === 'Đực giống' ? 'Chuồng đực' : p.type;
             document.getElementById('penDetailTitle').textContent = `Ô ${p.name}`;
-            document.getElementById('penDetailSub').textContent = `${p.zone ? p.zone + ' • ' : ''}${p.type}${p.batch ? ' • ' + p.batch : ''}${p.updatedAt ? ' • ' + fmtDateVN(p.updatedAt) : ''}`;
+            document.getElementById('penDetailSub').textContent = `${p.zone ? p.zone + ' • ' : ''}${displayType}${p.batch ? ' • ' + p.batch : ''}${p.updatedAt ? ' • ' + fmtDateVN(p.updatedAt) : ''}`;
             document.getElementById('penDetailCountLabel').textContent = isFarrow ? 'Lợn con đang theo mẹ' : 'Đang nuôi trong ô';
             const editCountEl = document.getElementById('penEditCount');
             if (editCountEl) editCountEl.value = Math.max(0, Number(p.count) || 0);
@@ -2279,7 +2349,7 @@
             document.getElementById('penQuickMoveTarget')?.classList.toggle('hidden', act !== 'move');
             if (act === 'move') {
                 const sel = document.getElementById('penQuickDestId'), others = (db.pens || []).filter(x => x.id !== p.id);
-                if (sel) sel.innerHTML = others.length ? others.map(x => `<option value="${x.id}">Ô ${x.name} (${x.type} • ${x.count || 0} con)</option>`).join('') : `<option value="">-- Chưa có ô khác --</option>`;
+                if (sel) sel.innerHTML = others.length ? others.map(x => `<option value="${x.id}">Ô ${x.name} (${x.type === 'Đực giống' ? 'Chuồng đực' : x.type} • ${x.count || 0} con)</option>`).join('') : `<option value="">-- Chưa có ô khác --</option>`;
             }
             document.getElementById('penQuickActionBox').classList.remove('hidden');
             updatePenQuickActionTitle();
@@ -2302,7 +2372,6 @@
             const qty = Math.max(1, parseInt(document.getElementById('penQuickQty').value, 10) || 1);
             const today = todayStr(), isFarrow = p.type === 'Chuồng đẻ', isSow = isFarrow && activePenQuickTarget === 'sow', act = activePenQuickAction;
             let toastMsg = '';
-            const kgPerBag = getFeedKgPerBag();
 
             if (act === 'add') {
                 if (isSow) {
@@ -2334,9 +2403,11 @@
                     db.herd.unshift({ id: genId('herd'), date: today, type: 'sell', pigRole: 'sow', area: p.type, toArea: '', count: qty, weightKg: totalKg, batchCode: p.batch || '', note: `Bán nái mẹ - Ô ${p.name}${totalKg > 0 ? ` (${totalKg}kg)` : ''}` });
                     toastMsg = `Đã xuất bán ${qty} nái mẹ ở Ô ${p.name}`;
                 } else {
-                    p.count = Math.max(0, (Number(p.count) || 0) - qty);
-                    const totalFeedBags = Object.values(p.feedLog || {}).reduce((s, v) => s + (Number(v) || 0), 0);
-                    const fcrNote = (totalKg > 0 && totalFeedBags > 0) ? ` • FCR (${kgPerBag}kg/bao): ${((totalFeedBags * kgPerBag) / totalKg).toFixed(2)}` : '';
+                    const prevRemain = Math.max(0, Number(p.count) || 0);
+                    p.count = Math.max(0, prevRemain - qty);
+                    const totalFeedKg = getPenTotalFeedKg(p);
+                    const isFullClear = p.count === 0;
+                    const fcrNote = (isFullClear && totalKg > 0 && totalFeedKg > 0) ? ` • FCR cả lứa: ${(totalFeedKg / totalKg).toFixed(2)}` : '';
                     db.herd.unshift({ id: genId('herd'), date: today, type: 'sell', pigRole: 'piglet', area: p.type, toArea: '', count: qty, weightKg: totalKg, batchCode: p.batch || '', note: `Ô ${p.name}${totalKg > 0 ? ` (${totalKg}kg, TB ${(totalKg / qty).toFixed(1)}kg/con)` : ''}` });
                     toastMsg = `Đã xuất bán ${qty} con ở Ô ${p.name}${fcrNote}`;
                 }
@@ -2373,7 +2444,7 @@
             document.getElementById('penCleanStatusBox')?.classList.toggle('hidden', (Number(p.count) || 0) > 0 || (Number(p.sowCount) || 0) > 0);
             highlightPenCleanButtons(p.cleanStatus || 'dirty');
             renderPenHistoryList(p);
-            closePenQuickAction(); saveDB(); renderAll(); showToast(toastMsg);
+            closePenQuickAction(); saveDB(); renderActiveTab(); showToast(toastMsg);
         }
         function savePenMeta() {
             const p = (db.pens || []).find(x => x.id === activePenId); if (!p) return;
@@ -2405,7 +2476,7 @@
             p.issue = document.getElementById('penEditIssue').value.trim();
             p.batch = document.getElementById('penEditBatch').value.trim();
             const penName = p.name;
-            p.updatedAt = today; saveDB(); renderAll(); closePenDetailModal(); showToast(`Đã lưu thông tin ô ${penName}`);
+            p.updatedAt = today; saveDB(); renderActiveTab(); closePenDetailModal(); showToast(`Đã lưu thông tin ô ${penName}`);
         }
         function closePenDetailModal() { activePenId = null; activePenQuickAction = ''; document.getElementById('penDetailModal').classList.add('hidden'); }
         function highlightPenHealthButtons(h) {
@@ -2450,7 +2521,7 @@
             if (!p.symptoms.includes('Đang tiêm thuốc')) p.symptoms.push('Đang tiêm thuốc');
             db.schedule.push({ id: genId('sch'), date: tomorrow, task: `Tiêm nhắc lại Ô ${p.name}`, done: false });
             document.getElementById('penMedDaysBox')?.classList.remove('hidden');
-            highlightPenSymptomChips(p.symptoms); renderPenScheduleList(p); updatePenMedWarningUI(p); saveDB(); renderAll();
+            highlightPenSymptomChips(p.symptoms); renderPenScheduleList(p); updatePenMedWarningUI(p); saveDB(); renderActiveTab();
             showToast(`💉 Đã hẹn tiêm nhắc lại Ô ${p.name} ngày mai (${fmtDateVN(tomorrow)})!`);
         }
         function getPenMatchingSchedules(p) {
@@ -2461,9 +2532,9 @@
         function toggleSchDoneFromPen(schId) {
             const item = (db.schedule || []).find(x => x.id === schId); if (!item) return;
             const prevDone = Boolean(item.done);
-            item.done = !prevDone; saveDB(); renderAll();
+            item.done = !prevDone; item.updatedAt = new Date().toISOString(); saveDB(); renderActiveTab();
             const p = (db.pens || []).find(x => x.id === activePenId); if (p) renderPenScheduleList(p);
-            showToast(item.done ? '✓ Đã xong việc chăm sóc!' : 'Đã mở lại lịch', () => { item.done = prevDone; saveDB(); renderAll(); if (p) renderPenScheduleList(p); });
+            showToast(item.done ? '✓ Đã xong việc chăm sóc!' : 'Đã mở lại lịch', () => { item.done = prevDone; saveDB(); renderActiveTab(); if (p) renderPenScheduleList(p); });
         }
         function renderPenScheduleList(p) {
             const listEl = document.getElementById('penScheduleList'), badgeEl = document.getElementById('penScheduleCountBadge');
@@ -2508,14 +2579,14 @@
             if (selVal) {
                 const [itemName, itemUnit, itemPrice] = selVal.split('|');
                 createdInvId = genId('inv');
-                db.inventory.unshift({ id: createdInvId, date: today, type: actualDelta > 0 ? 'out' : 'in', group: 'Cám', name: itemName, qty: Math.abs(actualDelta), unit: itemUnit || 'Bao', price: Number(itemPrice) || 0, note: `${actualDelta > 0 ? 'Cho ăn' : 'Hoàn lại'} Ô ${p.name}`, linkedPenId: p.id });
+                db.inventory.unshift({ id: createdInvId, date: today, type: actualDelta > 0 ? 'out' : 'in', group: 'Cám', name: itemName, qty: Math.abs(actualDelta), unit: itemUnit || 'Bao', price: Number(itemPrice) || 0, note: `${actualDelta > 0 ? 'Cho ăn' : 'Hoàn lại'} Ô ${p.name}`, linkedPenId: p.id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
                 populatePenFeedSelect();
             }
-            updatePenFeedUI(p); saveDB(); renderAll();
+            updatePenFeedUI(p); saveDB(); renderActiveTab();
             showToast(`🥣 Ô ${p.name}: hôm nay ${nextVal} bao${selVal ? ' (đã trừ kho)' : ''}`, () => {
                 p.feedLog[today] = prevVal;
                 if (createdInvId) db.inventory = db.inventory.filter(x => x.id !== createdInvId);
-                populatePenFeedSelect(); updatePenFeedUI(p); saveDB(); renderAll(); showToast('Đã hoàn tác!');
+                populatePenFeedSelect(); updatePenFeedUI(p); saveDB(); renderActiveTab(); showToast('Đã hoàn tác!');
             });
         }
         function updatePenFeedUI(p) {
@@ -2542,6 +2613,7 @@
                         showToast('Đang tải ảnh ô chuồng lên mây...');
                         const url = await window.uploadImageToCloudStorage(dataUrl, 'pens');
                         if (url) { p.photo = url; document.getElementById('penPhotoPreview').src = url; }
+                        else showToast('Chưa tải được lên Storage, tạm lưu ảnh trong sổ');
                     }
                     saveDB(); renderPensMap(); showToast(`📷 Đã gắn ảnh vào ô ${p.name}!`);
                 };
@@ -2553,8 +2625,8 @@
         function deleteActivePen() {
             const p = (db.pens || []).find(x => x.id === activePenId); if (!p) return;
             openConfirmModal(`Xóa ô chuồng "${p.name}" khỏi sơ đồ?`, () => {
-                addAuditLog('Xóa ô chuồng', `Ô ${p.name} (${p.type}, ${p.count || 0} con)`);
-                db.pens = (db.pens || []).filter(x => x.id !== activePenId); closePenDetailModal(); saveDB(); renderAll(); showToast(`Đã xóa ô ${p.name}`);
+                addAuditLog('Xóa ô chuồng', `Ô ${p.name} (${p.type === 'Đực giống' ? 'Chuồng đực' : p.type}, ${p.count || 0} con)`);
+                db.pens = (db.pens || []).filter(x => x.id !== activePenId); closePenDetailModal(); saveDB(); renderActiveTab(); showToast(`Đã xóa ô ${p.name}`);
             });
         }
         function renderPensMap() {
@@ -2585,7 +2657,7 @@
 
             let list = allPens;
             if (currentPenFilter === 'alert') list = allPens.filter(p => p.health === 'sick' || p.health === 'watch' || (p.capacity > 0 && p.count > p.capacity) || getPenRecentDeathCount(p, 3) >= 3);
-            else if (currentPenFilter === 'Nái') list = allPens.filter(p => p.type === 'Nái' || p.type === 'Hậu bị' || p.type === 'Đực giống');
+            else if (currentPenFilter === 'Nái') list = allPens.filter(p => p.type === 'Nái' || p.type === 'Hậu bị');
             else if (currentPenFilter !== 'all') list = allPens.filter(p => p.type === currentPenFilter);
             if (currentPenZoneFilter !== 'all') list = list.filter(p => String(p.zone || '').trim() === currentPenZoneFilter);
 
@@ -2606,7 +2678,8 @@
                     : `<span class="text-base font-extrabold ${isOver ? 'text-orange-700' : 'text-slate-800'} shrink-0">${p.count}<span class="text-[10px] font-semibold text-slate-400">${p.capacity > 0 ? '/' + p.capacity : ''}</span></span>`;
                 const cardCls = isSick ? 'bg-rose-50 border-rose-400 shadow-sm' : (isWatch ? 'bg-amber-50 border-amber-400 shadow-sm' : (isEmpty ? (p.cleanStatus === 'clean' ? 'bg-cyan-50/70 border-cyan-300' : 'bg-stone-100 border-stone-300') : 'bg-slate-50 border-emerald-200'));
                 const badge = isSpike ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-700 text-white text-[9px] font-bold shrink-0">🚨 -${d3}c</span>` : (p.health === 'sick' ? '<span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-bold shrink-0">🔴 Bệnh</span>' : (isWatch ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[9px] font-bold shrink-0">🟡 T.dõi</span>' : (isEmpty ? (p.cleanStatus === 'clean' ? '<span class="px-1.5 py-0.5 rounded-full bg-cyan-200 text-cyan-900 text-[9px] font-bold shrink-0">🧼 Sạch</span>' : '<span class="px-1.5 py-0.5 rounded-full bg-stone-300 text-stone-800 text-[9px] font-bold shrink-0">🟤 Chờ rửa</span>') : '<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-bold shrink-0">🟢 Khỏe</span>')));
-                return `<button type="button" onclick="openPenDetailModal('${p.id}')" class="p-3 rounded-2xl border-2 text-left space-y-1.5 active:scale-95 transition ${cardCls}"><div class="flex items-center justify-between gap-1"><span class="text-sm font-extrabold text-slate-900 truncate">${p.photo ? '📷 ' : ''}${p.name}</span>${badge}</div><div class="flex items-center justify-between gap-1"><span class="text-[10px] font-semibold text-slate-500 truncate">${p.zone ? p.zone + ' • ' : ''}${p.type}</span>${countHtml}</div><div class="flex items-center justify-between gap-1"><span class="text-[10px] text-slate-400 truncate">${p.batch || 'Chạm để chăm'}</span>${feedToday > 0 ? `<span class="text-[10px] font-bold text-amber-800 shrink-0">🥣${feedToday}</span>` : ''}</div>${symText ? `<div class="text-[10px] font-bold ${isSick ? 'text-rose-700' : 'text-amber-800'} truncate">⚠️ ${symText}</div>` : ''}</button>`;
+                const displayPenType = p.type === 'Đực giống' ? 'Chuồng đực' : p.type;
+                return `<button type="button" onclick="openPenDetailModal('${p.id}')" class="p-3 rounded-2xl border-2 text-left space-y-1.5 active:scale-95 transition ${cardCls}"><div class="flex items-center justify-between gap-1"><span class="text-sm font-extrabold text-slate-900 truncate">${p.photo ? '📷 ' : ''}${p.name}</span>${badge}</div><div class="flex items-center justify-between gap-1"><span class="text-[10px] font-semibold text-slate-500 truncate">${p.zone ? p.zone + ' • ' : ''}${displayPenType}</span>${countHtml}</div><div class="flex items-center justify-between gap-1"><span class="text-[10px] text-slate-400 truncate">${p.batch || 'Chạm để chăm'}</span>${feedToday > 0 ? `<span class="text-[10px] font-bold text-amber-800 shrink-0">🥣${feedToday}</span>` : ''}</div>${symText ? `<div class="text-[10px] font-bold ${isSick ? 'text-rose-700' : 'text-amber-800'} truncate">⚠️ ${symText}</div>` : ''}</button>`;
             }).join('');
         }
         function getOrCreateBatchPen(batchName, defaultType = 'Chuồng đẻ', startDate = todayStr(), customPenName = '') {
@@ -2629,7 +2702,7 @@
             const sel = document.getElementById('newBatchPenSelect'), inp = document.getElementById('newBatchPenName');
             if (sel) {
                 const pens = Array.isArray(db.pens) ? db.pens : [];
-                sel.innerHTML = `<option value="__new__">+ Tạo ô mới trên sơ đồ</option>` + pens.map(p => `<option value="${p.id}">Ô ${p.name} (${p.type} • ${p.count || 0} con)</option>`).join('');
+                sel.innerHTML = `<option value="__new__">+ Tạo ô mới trên sơ đồ</option>` + pens.map(p => `<option value="${p.id}">Ô ${p.name} (${p.type === 'Đực giống' ? 'Chuồng đực' : p.type} • ${p.count || 0} con)</option>`).join('');
                 sel.value = '__new__';
             }
             if (inp) { inp.value = ''; inp.classList.remove('hidden'); }
@@ -2664,7 +2737,7 @@
                     if (text) db.schedule.push({ id: genId('sch'), date: addDays(startDate, Number(step.days) || 0), task: `[${name} • ${sows} nái] ${text}`, done: false });
                 });
             }
-            setPenFilter('all'); closeCreateBatchModal(); saveDB(); renderAll();
+            setPenFilter('all'); closeCreateBatchModal(); saveDB(); renderActiveTab();
             showToast(autoSch ? `Đã tạo ${name}, thêm vào sơ đồ & sinh lịch!` : `Đã tạo ${name} & hiện lên sơ đồ!`);
         }
         function getBatchStats(batchName) {
@@ -2702,7 +2775,7 @@
             const pen = getOrCreateBatchPen(b.name, b.stage === 'weaning' ? 'Chuồng cai sữa' : 'Chuồng đẻ', date);
             if ((Number(pen.count) || 0) === 0) pen.startDate = date;
             pen.count = Math.max(0, (Number(pen.count) || 0) + live); pen.updatedAt = date;
-            closeBatchBirthModal(); saveDB(); renderAll(); showToast(`Đã cộng ${litters} ổ (+${live} con sống) vào ${b.name}!`);
+            closeBatchBirthModal(); saveDB(); renderActiveTab(); showToast(`Đã cộng ${litters} ổ (+${live} con sống) vào ${b.name}!`);
         }
         function openBatchDeathModal(batchId) {
             const b = (db.batches || []).find(x => x.id === activeBatchActionId || x.id === batchId); if (!b) return;
@@ -2717,7 +2790,7 @@
             db.herd.unshift({ id: genId('herd'), date, type: 'death', area: currentArea, toArea: '', count, deathReason: reason, batchCode: b.name, note: `Hao hụt ${b.name}` });
             const pen = (db.pens || []).find(p => String(p.batch || '').trim() === b.name || String(p.name || '').trim() === b.name);
             if (pen) { pen.count = Math.max(0, (Number(pen.count) || 0) - count); if (pen.count === 0) pen.cleanStatus = 'dirty'; pen.updatedAt = date; }
-            closeBatchDeathModal(); saveDB(); renderAll(); showToast(`Đã trừ ${count} con (${reason}) ở ${b.name}`);
+            closeBatchDeathModal(); saveDB(); renderActiveTab(); showToast(`Đã trừ ${count} con (${reason}) ở ${b.name}`);
         }
         function moveBatchToWeaning(batchId) {
             const b = (db.batches || []).find(x => x.id === batchId); if (!b) return;
@@ -2728,7 +2801,7 @@
             const returnSows = pen ? Math.max(0, Number(pen.sowCount) || 0) : Math.max(0, Number(b.sowsDeducted) || 0);
             if (pen) { pen.type = 'Chuồng cai sữa'; pen.sowCount = 0; pen.updatedAt = date; }
             if (returnSows > 0) { adjustSowsWithNaiPens(-returnSows, date); db.herd.unshift({ id: genId('herd'), date, type: 'move', pigRole: 'sow', area: 'Chuồng đẻ', toArea: 'Nái', count: returnSows, batchCode: b.name, note: `Trả ${returnSows} nái mẹ về khu Nái sau cai sữa (${b.name})` }); }
-            b.sowsDeducted = 0; saveDB(); renderAll(); showToast(`Đã chuyển ${b.name} (${st.remain} con) sang Chuồng cai sữa!`);
+            b.sowsDeducted = 0; saveDB(); renderActiveTab(); showToast(`Đã chuyển ${b.name} (${st.remain} con) sang Chuồng cai sữa!`);
         }
         function deleteBatch(batchId) {
             const b = (db.batches || []).find(x => x.id === batchId); if (!b) return;
@@ -2737,7 +2810,7 @@
                 const returnSows = pen ? Math.max(0, Number(pen.sowCount) || 0) : Math.max(0, Number(b.sowsDeducted) || 0);
                 if (returnSows > 0) { adjustSowsWithNaiPens(-returnSows, todayStr()); if (pen) pen.sowCount = 0; }
                 addAuditLog('Xóa đợt đẻ', `${b.name} (trả ${returnSows} nái)`);
-                db.batches = (db.batches || []).filter(x => x.id !== batchId); saveDB(); renderAll(); showToast(`Đã xóa đợt ${b.name}`);
+                db.batches = (db.batches || []).filter(x => x.id !== batchId); saveDB(); renderActiveTab(); showToast(`Đã xóa đợt ${b.name}`);
             });
         }
         function renderOwnerQuickBoard() {
@@ -2823,7 +2896,7 @@
             if (gilt > 0) addToDestPen(gilt, 'Hậu bị', 'splitGiltPenId', 'Hậu bị', 'Hậu bị 2 máu');
             if (sourcePen) { sourcePen.count = Math.max(0, (Number(sourcePen.count) || 0) - sum); if (sourcePen.count === 0) sourcePen.cleanStatus = 'dirty'; sourcePen.updatedAt = date; }
             if (bObj && sum >= activeSplitRemain) bObj.stage = 'done';
-            closeSplitLitterModal(); saveDB(); renderAll(); showToast(`Đã chia lô ${code}: ${addedNotes.join(' • ')}`);
+            closeSplitLitterModal(); saveDB(); renderActiveTab(); showToast(`Đã chia lô ${code}: ${addedNotes.join(' • ')}`);
         }
         function renderHerd() {
             const { areas, farrowSows, total, loss } = calcHerdByArea();
@@ -2831,6 +2904,7 @@
             document.getElementById('herdTotalCount').textContent = `${total} con`;
             document.getElementById('herdLossCount').textContent = `${loss} con`;
             document.getElementById('herdAreaNai').textContent = Math.max(0, areas['Nái']);
+            if (document.getElementById('herdAreaDucGiong')) document.getElementById('herdAreaDucGiong').textContent = Math.max(0, areas['Đực giống'] || 0);
             document.getElementById('herdAreaHauBi').textContent = Math.max(0, areas['Hậu bị']);
             document.getElementById('herdAreaChuongDe').textContent = Math.max(0, areas['Chuồng đẻ']);
             const fsEl = document.getElementById('herdAreaFarrowSows'); if (fsEl) fsEl.textContent = `${Math.max(0, farrowSows)} nái mẹ`;
@@ -2845,7 +2919,7 @@
             renderPensMap(); renderActiveBatches();
         }
 
-        // ==================== TAB 3: KHO (ĐỒNG BỘ 2 CHIỀU THẬT + FEFO + KIỂM KÊ + TRẢ HÀNG + CHI TIẾT MẶT HÀNG) ====================
+        // ==================== TAB 3: KHO ====================
         function openInvItemDetailModal(name, unit) {
             const key = `${String(name || '').trim().toLowerCase()}|${unit}`;
             activeInvDetailKey = key;
@@ -3074,6 +3148,7 @@
             const note = (document.getElementById('invNote')?.value || '').trim();
             if (!name || qty <= 0) { showToast('Vui lòng chọn / nhập tên vật tư và số lượng > 0'); return; }
             if ((type === 'out' || type === 'sell') && !checkInvQtyWarning()) { showToast(`Kho chỉ còn ${getAvailableQtyForItem(name, unit, editingInvId)} ${unit}, không đủ để xuất ${qty} ${unit}!`); return; }
+            const nowIso = new Date().toISOString();
 
             if (editingInvId) {
                 const idx = db.inventory.findIndex(x => x.id === editingInvId);
@@ -3081,7 +3156,7 @@
                     const prev = db.inventory[idx];
                     const linkedFin = db.finance.find(f => f.linkedInvId === prev.id || (prev.linkedFinId && f.id === prev.linkedFinId));
                     if (linkedFin && isMonthLocked(linkedFin.date)) { showToast('Phiếu Thu Chi liên kết đã khóa sổ! Hãy mở khóa trước khi sửa.'); return; }
-                    const updated = { ...prev, date, type: type === 'sell' ? 'out' : type, isSale: type === 'sell', group, name, qty, unit, price, kgPerUnit: kgPerUnit > 0 ? kgPerUnit : null, minAlert: isNaN(minAlert) ? 5 : minAlert, expiry, note };
+                    const updated = { ...prev, date, type: type === 'sell' ? 'out' : type, isSale: type === 'sell', group, name, qty, unit, price, kgPerUnit: kgPerUnit > 0 ? kgPerUnit : null, minAlert: isNaN(minAlert) ? 5 : minAlert, expiry, note, updatedAt: nowIso };
                     if (type === 'sell') {
                         const customer = (document.getElementById('invSellCustomer').value || '').trim() || prev.customer || 'Khách lẻ';
                         const sellPriceIn = parseNum(document.getElementById('invSellPrice').value), sellPrice = sellPriceIn > 0 ? sellPriceIn : (prev.sellPrice || price);
@@ -3089,18 +3164,18 @@
                         if (linkedFin) {
                             const newTotal = Math.round(qty * sellPrice);
                             linkedFin.date = date; linkedFin.customer = customer; linkedFin.note = `Bán ${qty} ${unit} ${name} - ${customer}`;
-                            linkedFin.qty = qty; linkedFin.unit = unit; linkedFin.price = sellPrice; linkedFin.total = newTotal; linkedFin.costTotal = Math.round(qty * price);
+                            linkedFin.qty = qty; linkedFin.unit = unit; linkedFin.price = sellPrice; linkedFin.total = newTotal; linkedFin.costTotal = Math.round(qty * price); linkedFin.updatedAt = nowIso;
                             if (linkedFin.paymentMethod !== 'Công nợ') linkedFin.paidAmount = newTotal;
                         }
                     } else if (linkedFin && prev.linkedFinId) {
                         const newTotal = Math.round(qty * price);
-                        linkedFin.date = date; linkedFin.qty = qty; linkedFin.unit = unit; linkedFin.price = price; linkedFin.total = newTotal; linkedFin.note = name;
+                        linkedFin.date = date; linkedFin.qty = qty; linkedFin.unit = unit; linkedFin.price = price; linkedFin.total = newTotal; linkedFin.note = name; linkedFin.updatedAt = nowIso;
                         if (linkedFin.paymentMethod !== 'Công nợ') linkedFin.paidAmount = newTotal;
                     }
                     addAuditLog('Sửa phiếu kho', `${name}: ${prev.qty} → ${qty} ${unit}`);
                     db.inventory[idx] = updated;
                 }
-                cancelEditInv(); saveDB(); renderAll(); showToast('Đã cập nhật phiếu kho & đồng bộ 2 chiều Thu Chi!'); return;
+                cancelEditInv(); saveDB(); renderActiveTab(); showToast('Đã cập nhật phiếu kho & đồng bộ 2 chiều Thu Chi!'); return;
             }
 
             if (type === 'sell') {
@@ -3111,15 +3186,16 @@
                 const costUnit = stockMatch && stockMatch.price > 0 ? stockMatch.price : price;
                 const totalSale = Math.round(qty * sellPrice), totalCost = Math.round(qty * costUnit);
                 const prepaidIn = parseNum(document.getElementById('invSellPrepaidAmount')?.value);
+                const prepaidMethod = document.getElementById('invSellPrepaidMethod')?.value || 'Tiền mặt';
                 const paidNow = payMethod === 'Công nợ' ? Math.min(totalSale, Math.max(0, prepaidIn)) : totalSale;
-                const initPayments = (payMethod === 'Công nợ' && paidNow > 0) ? [{ date, amount: paidNow }] : [];
+                const initPayments = (payMethod === 'Công nợ' && paidNow > 0) ? [{ date, amount: paidNow, method: prepaidMethod }] : [];
                 const invId = genId('inv');
-                db.inventory.unshift({ id: invId, date, type: 'out', isSale: true, customer, group, name, qty, unit, price: costUnit, sellPrice, kgPerUnit: kgPerUnit > 0 ? kgPerUnit : null, minAlert: isNaN(minAlert) ? 5 : minAlert, expiry, note });
-                db.finance.unshift({ id: genId('fin'), type: 'income', date, area: 'Bán lẻ cám & thuốc', category: 'Bán cám / Thuốc thú y', customer, note: `Bán ${qty} ${unit} ${name} - ${customer}`, qty, unit, price: sellPrice, total: totalSale, costTotal: totalCost, paymentMethod: payMethod, paidAmount: paidNow, payments: initPayments, linkedInvId: invId, createdAt: new Date().toISOString() });
-                cancelEditInv(); saveDB(); renderAll(); showToast(`Đã bán ${qty} ${unit} ${name} cho ${customer} — bấm "📋 Zalo" ở lịch sử để gửi khách!`); return;
+                db.inventory.unshift({ id: invId, date, type: 'out', isSale: true, customer, group, name, qty, unit, price: costUnit, sellPrice, kgPerUnit: kgPerUnit > 0 ? kgPerUnit : null, minAlert: isNaN(minAlert) ? 5 : minAlert, expiry, note, createdAt: nowIso, updatedAt: nowIso });
+                db.finance.unshift({ id: genId('fin'), type: 'income', date, area: 'Bán lẻ cám & thuốc', category: 'Bán cám / Thuốc thú y', customer, note: `Bán ${qty} ${unit} ${name} - ${customer}`, qty, unit, price: sellPrice, total: totalSale, costTotal: totalCost, paymentMethod: payMethod, paidAmount: paidNow, payments: initPayments, linkedInvId: invId, createdAt: nowIso, updatedAt: nowIso });
+                cancelEditInv(); saveDB(); renderActiveTab(); showToast(`Đã bán ${qty} ${unit} ${name} cho ${customer} — bấm "📋 Zalo" ở lịch sử để gửi khách!`); return;
             }
-            db.inventory.unshift({ id: genId('inv'), date, type, group, name, qty, unit, price, kgPerUnit: kgPerUnit > 0 ? kgPerUnit : null, minAlert: isNaN(minAlert) ? 5 : minAlert, expiry, note });
-            cancelEditInv(); setInvType(type); saveDB(); renderAll(); showToast(type === 'in' ? 'Đã lưu phiếu nhập kho!' : 'Đã xuất kho cho trại!');
+            db.inventory.unshift({ id: genId('inv'), date, type, group, name, qty, unit, price, kgPerUnit: kgPerUnit > 0 ? kgPerUnit : null, minAlert: isNaN(minAlert) ? 5 : minAlert, expiry, note, createdAt: nowIso, updatedAt: nowIso });
+            cancelEditInv(); setInvType(type); saveDB(); renderActiveTab(); showToast(type === 'in' ? 'Đã lưu phiếu nhập kho!' : 'Đã xuất kho cho trại!');
         }
         function editInventory(id) {
             const item = db.inventory.find(x => x.id === id); if (!item) return;
@@ -3161,7 +3237,7 @@
                 addAuditLog('Xóa phiếu kho', `${item.name} (${item.qty} ${item.unit}, ${fmtDateVN(item.date)})`);
                 db.inventory = db.inventory.filter(x => x.id !== id);
                 if (linkedFin) db.finance = db.finance.filter(f => f.id !== linkedFin.id);
-                saveDB(); renderAll();
+                saveDB(); renderActiveTab();
                 if (activeInvDetailKey) openInvItemDetailModal(item.name, item.unit);
                 showToast(linkedFin ? 'Đã xóa phiếu kho & phiếu Thu Chi liên kết' : 'Đã xóa phiếu kho');
             });
@@ -3171,7 +3247,9 @@
             document.getElementById('invReturnItemInfo').innerHTML = `Mặt hàng: <b>${name}</b> (${group})`;
             document.getElementById('invReturnQty').value = '1'; document.getElementById('invReturnNote').value = '';
             const syncChk = document.getElementById('invReturnSyncFin'), amtBox = document.getElementById('invReturnAmtBox'), amtEl = document.getElementById('invReturnAmount');
+            const pmEl = document.getElementById('invReturnPaymentMethod');
             if (syncChk) syncChk.checked = true; if (amtBox) amtBox.classList.remove('hidden'); if (amtEl) amtEl.value = avgPrice > 0 ? formatNumStr(Math.round(avgPrice)) : '';
+            if (pmEl) pmEl.value = 'Tiền mặt';
             setInvReturnType('customer'); document.getElementById('invReturnModal').classList.remove('hidden');
         }
         function closeInvReturnModal() { activeInvReturnItem = null; document.getElementById('invReturnModal').classList.add('hidden'); }
@@ -3185,15 +3263,25 @@
             const qty = parseFloat(document.getElementById('invReturnQty').value) || 0; if (qty <= 0) { showToast('Vui lòng nhập số lượng trả > 0'); return; }
             const noteText = (document.getElementById('invReturnNote').value || '').trim(), isCust = activeInvReturnType === 'customer';
             if (!isCust) { const avail = getAvailableQtyForItem(activeInvReturnItem.name, activeInvReturnItem.unit); if (qty > avail) { showToast(`Kho chỉ còn ${avail} ${activeInvReturnItem.unit}, không thể trả ${qty}!`); return; } }
-            const today = todayStr(), invId = genId('inv');
-            db.inventory.unshift({ id: invId, date: today, type: isCust ? 'in' : 'out', isReturn: true, group: activeInvReturnItem.group || 'Cám', name: activeInvReturnItem.name, qty, unit: activeInvReturnItem.unit, price: activeInvReturnItem.price || 0, note: `${isCust ? 'Khách trả lại' : 'Trả đại lý'}${noteText ? ': ' + noteText : ''}` });
+            const today = todayStr(), nowIso = new Date().toISOString(), invId = genId('inv');
+            db.inventory.unshift({ id: invId, date: today, type: isCust ? 'in' : 'out', isReturn: true, group: activeInvReturnItem.group || 'Cám', name: activeInvReturnItem.name, qty, unit: activeInvReturnItem.unit, price: activeInvReturnItem.price || 0, note: `${isCust ? 'Khách trả lại' : 'Trả đại lý'}${noteText ? ': ' + noteText : ''}`, createdAt: nowIso, updatedAt: nowIso });
             const syncFin = document.getElementById('invReturnSyncFin')?.checked, retAmt = parseNum(document.getElementById('invReturnAmount')?.value);
+            const retPm = document.getElementById('invReturnPaymentMethod')?.value || 'Tiền mặt';
             if (syncFin && retAmt > 0) {
-                db.finance.unshift({ id: genId('fin'), type: isCust ? 'expense' : 'income', date: today, area: isCust ? 'Bán lẻ cám & thuốc' : 'Dùng chung', category: isCust ? 'Hoàn tiền khách trả hàng' : 'Hoàn tiền trả đại lý', note: `${isCust ? 'Khách trả lại' : 'Trả đại lý'} ${qty} ${activeInvReturnItem.unit} ${activeInvReturnItem.name}${noteText ? ' - ' + noteText : ''}`, qty, unit: activeInvReturnItem.unit, price: Math.round(retAmt / qty), total: Math.round(retAmt), paymentMethod: 'Tiền mặt', paidAmount: Math.round(retAmt), linkedInvId: invId, createdAt: new Date().toISOString() });
+                const roundedAmt = Math.round(retAmt);
+                db.finance.unshift({
+                    id: genId('fin'), type: isCust ? 'expense' : 'income', date: today,
+                    area: isCust ? 'Bán lẻ cám & thuốc' : 'Dùng chung',
+                    category: isCust ? 'Hoàn tiền khách trả hàng' : 'Hoàn tiền trả đại lý',
+                    note: `${isCust ? 'Khách trả lại' : 'Trả đại lý'} ${qty} ${activeInvReturnItem.unit} ${activeInvReturnItem.name}${noteText ? ' - ' + noteText : ''}`,
+                    qty, unit: activeInvReturnItem.unit, price: Math.round(roundedAmt / qty), total: roundedAmt,
+                    paymentMethod: retPm, paidAmount: retPm === 'Công nợ' ? 0 : roundedAmt, payments: [],
+                    linkedInvId: invId, createdAt: nowIso, updatedAt: nowIso
+                });
             }
-            addAuditLog('Trả hàng kho', `${activeInvReturnItem.name} (${isCust ? '+' : '-'}${qty} ${activeInvReturnItem.unit})${syncFin && retAmt > 0 ? ' • ' + fmtMoney(retAmt) : ''}`);
-            closeInvReturnModal(); saveDB(); renderAll();
-            showToast(syncFin && retAmt > 0 ? 'Đã lưu phiếu trả & ghi nhận bên Thu Chi!' : (isCust ? 'Đã nhập lại hàng khách trả!' : 'Đã ghi trả hàng cho đại lý!'));
+            addAuditLog('Trả hàng kho', `${activeInvReturnItem.name} (${isCust ? '+' : '-'}${qty} ${activeInvReturnItem.unit})${syncFin && retAmt > 0 ? ` • ${fmtMoney(retAmt)} (${retPm})` : ''}`);
+            closeInvReturnModal(); saveDB(); renderActiveTab();
+            showToast(syncFin && retAmt > 0 ? `Đã lưu phiếu trả & ghi ${retPm} bên Thu Chi!` : (isCust ? 'Đã nhập lại hàng khách trả!' : 'Đã ghi trả hàng cho đại lý!'));
         }
         function openInvAdjustModal(name, unit, group, sysQty, avgPrice) {
             activeInvAdjustItem = { name, unit, group, sysQty: Number(sysQty) || 0, price: Number(avgPrice) || 0 };
@@ -3218,9 +3306,9 @@
             const realQty = Math.max(0, parseFloat(document.getElementById('invAdjustRealQty').value) || 0), diff = Math.round((realQty - activeInvAdjustItem.sysQty) * 100) / 100;
             if (diff === 0) { closeInvAdjustModal(); showToast('Tồn kho đã khớp sẵn!'); return; }
             const reason = document.getElementById('invAdjustReason').value || 'Kiểm kê';
-            db.inventory.unshift({ id: genId('inv'), date: todayStr(), type: diff > 0 ? 'in' : 'out', isAdjust: true, group: activeInvAdjustItem.group || 'Cám', name: activeInvAdjustItem.name, qty: Math.abs(diff), unit: activeInvAdjustItem.unit, price: activeInvAdjustItem.price || 0, note: `Kiểm kê: ${activeInvAdjustItem.sysQty} → ${realQty} (${reason})` });
+            db.inventory.unshift({ id: genId('inv'), date: todayStr(), type: diff > 0 ? 'in' : 'out', isAdjust: true, group: activeInvAdjustItem.group || 'Cám', name: activeInvAdjustItem.name, qty: Math.abs(diff), unit: activeInvAdjustItem.unit, price: activeInvAdjustItem.price || 0, note: `Kiểm kê: ${activeInvAdjustItem.sysQty} → ${realQty} (${reason})`, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
             addAuditLog('Kiểm kê kho', `${activeInvAdjustItem.name}: ${activeInvAdjustItem.sysQty} → ${realQty} ${activeInvAdjustItem.unit} (${reason})`);
-            const nm = activeInvAdjustItem.name; closeInvAdjustModal(); saveDB(); renderAll(); showToast(`Đã chốt tồn thực tế "${nm}": ${realQty} (chênh ${diff > 0 ? '+' : ''}${diff})`);
+            const nm = activeInvAdjustItem.name; closeInvAdjustModal(); saveDB(); renderActiveTab(); showToast(`Đã chốt tồn thực tế "${nm}": ${realQty} (chênh ${diff > 0 ? '+' : ''}${diff})`);
         }
         function setInvStockFilter(f) {
             currentInvStockFilter = f;
@@ -3232,20 +3320,45 @@
             renderInventory();
         }
         function calcInventoryStock() {
-            const map = {}, chrono = [...(db.inventory || [])].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            const map = {};
+            const chrono = [...(db.inventory || [])].sort((a, b) => {
+                const dc = (a.date || '').localeCompare(b.date || '');
+                if (dc !== 0) return dc;
+                // Ưu tiên Nhập trước Xuất trong cùng 1 ngày để giá vốn BQ chuẩn hơn
+                if (a.type !== b.type) return a.type === 'in' ? -1 : 1;
+                return String(a.createdAt || a.updatedAt || a.id || '').localeCompare(String(b.createdAt || b.updatedAt || b.id || ''));
+            });
             chrono.forEach(item => {
                 const name = String(item.name || '').trim(); if (!name) return;
                 const key = `${name.toLowerCase()}|${item.unit}`;
-                if (!map[key]) map[key] = { name, group: item.group || 'Cám', unit: item.unit, qty: 0, price: 0, totalCost: 0, kgPerUnit: item.kgPerUnit || 0, minAlert: item.minAlert !== undefined && item.minAlert !== null ? Number(item.minAlert) : 5, expiry: item.expiry || '' };
+                if (!map[key]) map[key] = { name, group: item.group || 'Cám', unit: item.unit, qty: 0, price: 0, kgPerUnit: item.kgPerUnit || 0, minAlert: item.minAlert !== undefined && item.minAlert !== null ? Number(item.minAlert) : 5, expiry: '', batches: [] };
                 const it = map[key], q = Number(item.qty) || 0, p = Number(item.price) || 0;
                 if (item.kgPerUnit) it.kgPerUnit = Number(item.kgPerUnit);
                 if (item.type === 'in') {
                     const prevQty = Math.max(0, it.qty), prevCost = prevQty * it.price, newQty = prevQty + q;
                     if (p > 0 && newQty > 0) it.price = Math.round((prevCost + q * p) / newQty); else if (it.price === 0 && p > 0) it.price = p;
                     it.qty = Math.round((it.qty + q) * 100) / 100;
-                } else it.qty = Math.round((it.qty - q) * 100) / 100;
+                    it.batches.push({ qty: q, expiry: item.expiry || '' });
+                } else {
+                    it.qty = Math.round((it.qty - q) * 100) / 100;
+                    // Trừ theo thứ tự FEFO (lô có HSD sớm nhất trước)
+                    let rem = q;
+                    it.batches.sort((a, b) => {
+                        if (!a.expiry && !b.expiry) return 0;
+                        if (!a.expiry) return 1;
+                        if (!b.expiry) return -1;
+                        return a.expiry.localeCompare(b.expiry);
+                    });
+                    for (let i = 0; i < it.batches.length && rem > 0; i++) {
+                        const take = Math.min(it.batches[i].qty, rem);
+                        it.batches[i].qty = Math.round((it.batches[i].qty - take) * 100) / 100;
+                        rem = Math.round((rem - take) * 100) / 100;
+                    }
+                    it.batches = it.batches.filter(b => b.qty > 0);
+                }
                 if (item.minAlert !== undefined && item.minAlert !== null) it.minAlert = Number(item.minAlert);
-                if (item.expiry && (!it.expiry || item.expiry < it.expiry)) it.expiry = item.expiry;
+                const expBatches = it.batches.filter(b => b.qty > 0 && b.expiry).map(b => b.expiry).sort();
+                it.expiry = expBatches.length > 0 ? expBatches[0] : '';
             });
             return Object.values(map);
         }
@@ -3302,13 +3415,13 @@
             const date = (document.getElementById('schDate')?.value) || todayStr(), type = document.getElementById('schType')?.value || 'single', task = (document.getElementById('schTask')?.value || '').trim();
             if (!task) { showToast('Vui lòng nhập tên nái hoặc nội dung'); return; }
             if (!Array.isArray(db.schedule)) db.schedule = [];
-            const rules = getActiveScheduleRules();
+            const rules = getActiveScheduleRules(), nowIso = new Date().toISOString();
             if (type === 'birth' || type === 'mating') {
                 const steps = (rules[type] || []).slice().sort((a, b) => (Number(a.days) || 0) - (Number(b.days) || 0));
                 if (steps.length === 0) { showToast('Quy trình này đang trống, hãy bấm "Sửa quy trình" để thêm mốc!'); return; }
-                steps.forEach(step => { const text = String(step.task || '').trim(); if (text) db.schedule.push({ id: genId('sch'), date: addDays(date, Number(step.days) || 0), task: `${task}: ${text}`, done: false }); });
-            } else db.schedule.push({ id: genId('sch'), date, task, done: false });
-            document.getElementById('schTask').value = ''; saveDB(); renderAll(); showToast('Đã thêm lịch chăm sóc!');
+                steps.forEach(step => { const text = String(step.task || '').trim(); if (text) db.schedule.push({ id: genId('sch'), date: addDays(date, Number(step.days) || 0), task: `${task}: ${text}`, done: false, updatedAt: nowIso }); });
+            } else db.schedule.push({ id: genId('sch'), date, task, done: false, updatedAt: nowIso });
+            document.getElementById('schTask').value = ''; saveDB(); renderActiveTab(); showToast('Đã thêm lịch chăm sóc!');
         }
         function openScheduleRulesModal() {
             const current = getActiveScheduleRules();
@@ -3338,10 +3451,10 @@
         }
         function toggleSchDone(id) {
             const item = db.schedule.find(x => x.id === id); if (!item) return;
-            const prev = Boolean(item.done); item.done = !prev; saveDB(); renderAll();
-            showToast(item.done ? '✓ Đã xong công việc!' : 'Đã mở lại công việc', () => { item.done = prev; saveDB(); renderAll(); });
+            const prev = Boolean(item.done); item.done = !prev; item.updatedAt = new Date().toISOString(); saveDB(); renderActiveTab();
+            showToast(item.done ? '✓ Đã xong công việc!' : 'Đã mở lại công việc', () => { item.done = prev; saveDB(); renderActiveTab(); });
         }
-        function deleteSch(id) { db.schedule = db.schedule.filter(x => x.id !== id); saveDB(); renderAll(); }
+        function deleteSch(id) { db.schedule = db.schedule.filter(x => x.id !== id); saveDB(); renderActiveTab(); }
         function renderSchedule() {
             const container = document.getElementById('scheduleListContainer'), list = [...db.schedule].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
             container.innerHTML = list.length === 0 ? 'Chưa có lịch hẹn nào.' : list.map(item => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2"><label class="flex items-start gap-2 min-w-0 cursor-pointer"><input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleSchDone('${item.id}')" class="mt-0.5 w-4 h-4 accent-emerald-600" /><div class="min-w-0"><div class="font-bold text-slate-800 ${item.done ? 'line-through opacity-50' : ''}">${item.task}</div><div class="text-[11px] text-slate-500">${fmtDateVN(item.date)}</div></div></label><button type="button" onclick="deleteSch('${item.id}')" class="owner-only text-[10px] font-semibold text-rose-500 shrink-0">Xóa</button></div>`).join('');
@@ -3369,7 +3482,7 @@
             const idx = db.lockedMonths.indexOf(m);
             if (idx >= 0) { db.lockedMonths.splice(idx, 1); addAuditLog('Mở khóa sổ tháng', `Tháng ${m}`); showToast(`Đã mở khóa sổ tháng ${m}`); }
             else { db.lockedMonths.push(m); addAuditLog('Khóa sổ tháng', `Tháng ${m}`); showToast(`Đã khóa sổ tháng ${m}`); }
-            saveDB(); renderAll();
+            saveDB(); renderActiveTab();
         }
         function renderReport() {
             const list = getFilteredFinanceForReport(), selMonth = document.getElementById('reportMonth').value, lockBtn = document.getElementById('btnToggleLockMonth');
@@ -3393,8 +3506,23 @@
             let cashBal = 0, bankBal = 0;
             db.finance.forEach(x => {
                 if (x.type === 'transfer') { const amt = Number(x.total) || 0, cat = String(x.category || ''); if (cat.startsWith('Ngân hàng → Tiền mặt')) { bankBal -= amt; cashBal += amt; } else if (cat.startsWith('Tiền mặt → Ngân hàng')) { cashBal -= amt; bankBal += amt; } return; }
-                const paid = x.paymentMethod === 'Công nợ' ? Number(x.paidAmount || 0) : Number(x.total || 0), sign = x.type === 'income' ? 1 : -1;
-                if (x.paymentMethod === 'Tiền mặt') cashBal += sign * paid; else bankBal += sign * paid;
+                const sign = x.type === 'income' ? 1 : -1;
+                if (x.paymentMethod === 'Công nợ') {
+                    if (Array.isArray(x.payments) && x.payments.length > 0) {
+                        x.payments.forEach(p => {
+                            const amt = Number(p.amount) || 0;
+                            if (p.method === 'Tiền mặt') cashBal += sign * amt;
+                            else bankBal += sign * amt;
+                        });
+                    } else {
+                        const paid = Number(x.paidAmount) || 0;
+                        if (paid > 0) bankBal += sign * paid;
+                    }
+                } else {
+                    const paid = Number(x.total) || 0;
+                    if (x.paymentMethod === 'Tiền mặt') cashBal += sign * paid;
+                    else bankBal += sign * paid;
+                }
             });
             document.getElementById('repCashBalance').textContent = fmtMoney(cashBal); document.getElementById('repBankBalance').textContent = fmtMoney(bankBal);
 
@@ -3429,14 +3557,19 @@
 
             const { areas, total: totalHerd, loss, totalLitters, avgPerLitter, survivalRate } = calcHerdByArea();
             const lossPct = (totalHerd + loss) > 0 ? ((loss / (totalHerd + loss)) * 100).toFixed(1) : '0';
-            const kgPerBag = getFeedKgPerBag();
-            const totalSoldKg = (db.herd || []).reduce((s, h) => h.type === 'sell' ? s + (Number(h.weightKg) || 0) : s, 0);
-            const totalFeedBagsAll = (db.pens || []).reduce((s, p) => s + Object.values(p.feedLog || {}).reduce((a, b) => a + (Number(b) || 0), 0), 0);
-            const estFcr = (totalSoldKg > 0 && totalFeedBagsAll > 0) ? ((totalFeedBagsAll * kgPerBag) / totalSoldKg) : 0;
-            const stockItems = calcInventoryStock(); let invVal = 0; const lowItems = [];
+            const stockItems = calcInventoryStock();
+            const clearedMeatPens = (db.pens || []).filter(p => normalizeHerdAreaName(p.type) === 'Lợn thịt' && (Number(p.count) || 0) === 0);
+            let clearedMeatFeedKg = 0, clearedMeatSoldKg = 0;
+            clearedMeatPens.forEach(p => {
+                const fKg = getPenTotalFeedKg(p, stockItems);
+                const sKg = (db.herd || []).reduce((s, h) => (h.type === 'sell' && h.pigRole !== 'sow' && isNoteMatchingPen(h.note, p.name)) ? s + (Number(h.weightKg) || 0) : s, 0);
+                if (fKg > 0 && sKg > 0) { clearedMeatFeedKg += fKg; clearedMeatSoldKg += sKg; }
+            });
+            const estFcr = (clearedMeatSoldKg > 0 && clearedMeatFeedKg > 0) ? (clearedMeatFeedKg / clearedMeatSoldKg) : 0;
+            let invVal = 0; const lowItems = [];
             stockItems.forEach(it => { if (it.qty > 0) invVal += it.qty * (it.price || 0); if (it.qty <= it.minAlert) lowItems.push(`${it.name} (${it.qty} ${it.unit})`); });
             const soonExp = stockItems.filter(it => it.expiry && it.qty > 0 && ((new Date(it.expiry + 'T00:00:00') - new Date(todayStr() + 'T00:00:00')) / 86400000) <= 30).map(it => `${it.name} (HSD ${fmtDateVN(it.expiry)})`);
-            document.getElementById('repHerdInvSummary').innerHTML = `<div class="grid grid-cols-2 gap-2"><div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70"><div class="text-[10px] font-semibold text-slate-500">Tổng đàn hiện tại</div><div class="text-sm font-extrabold text-slate-800">${totalHerd} con</div><div class="text-[10px] text-slate-500 mt-0.5">Nái: ${Math.max(0, areas['Nái'])} • HB: ${Math.max(0, areas['Hậu bị'])} • Đẻ: ${Math.max(0, areas['Chuồng đẻ'])} • Cai: ${Math.max(0, areas['Chuồng cai sữa'])} • Thịt: ${Math.max(0, areas['Lợn thịt'])}</div></div><div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70"><div class="text-[10px] font-semibold text-slate-500">Giá trị tồn kho (BQ)</div><div class="text-sm font-extrabold theme-text">${fmtMoney(invVal)}</div><div class="text-[10px] text-rose-600 mt-0.5">Hao hụt đàn: ${loss} con (${lossPct}%)</div></div></div>${totalLitters > 0 ? `<div class="grid grid-cols-2 gap-2"><div class="p-2 rounded-xl ${avgPerLitter >= 10.5 ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'} border text-center"><div class="text-[10px] font-semibold ${avgPerLitter >= 10.5 ? 'text-emerald-800' : 'text-amber-800'}">Con sống TB/ổ (MT ≥10.5)</div><div class="text-sm font-extrabold ${avgPerLitter >= 10.5 ? 'text-emerald-700' : 'text-amber-700'}">${avgPerLitter.toFixed(1)} con</div></div><div class="p-2 rounded-xl ${survivalRate >= 90 ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} border text-center"><div class="text-[10px] font-semibold ${survivalRate >= 90 ? 'text-emerald-800' : 'text-rose-800'}">Tỷ lệ sống (MT ≥90%)</div><div class="text-sm font-extrabold ${survivalRate >= 90 ? 'text-emerald-700' : 'text-rose-700'}">${survivalRate.toFixed(1)}%</div></div></div>` : ''}${estFcr > 0 ? `<div class="p-2 rounded-xl ${estFcr <= 2.7 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-900'} border text-[11px] flex items-center justify-between"><span><b>FCR thực tế</b> (${kgPerBag}kg/bao ÷ ${totalSoldKg}kg bán):</span><b class="text-sm">${estFcr.toFixed(2)} ${estFcr <= 2.7 ? '✓' : '⚠️'}</b></div>` : ''}${lowItems.length > 0 ? `<div class="p-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900"><b>⚠️ Sắp hết kho:</b> ${lowItems.join(', ')}</div>` : ''}${soonExp.length > 0 ? `<div class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-800"><b>⏳ Sắp/đã hết HSD:</b> ${soonExp.join(', ')}</div>` : ''}`;
+            document.getElementById('repHerdInvSummary').innerHTML = `<div class="grid grid-cols-2 gap-2"><div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70"><div class="text-[10px] font-semibold text-slate-500">Tổng đàn hiện tại</div><div class="text-sm font-extrabold text-slate-800">${totalHerd} con</div><div class="text-[10px] text-slate-500 mt-0.5">Nái: ${Math.max(0, areas['Nái'])} • Chuồng đực: ${Math.max(0, areas['Đực giống'])} • HB: ${Math.max(0, areas['Hậu bị'])} • Đẻ: ${Math.max(0, areas['Chuồng đẻ'])} • Cai: ${Math.max(0, areas['Chuồng cai sữa'])} • Thịt: ${Math.max(0, areas['Lợn thịt'])}</div></div><div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70"><div class="text-[10px] font-semibold text-slate-500">Giá trị tồn kho (BQ)</div><div class="text-sm font-extrabold theme-text">${fmtMoney(invVal)}</div><div class="text-[10px] text-rose-600 mt-0.5">Hao hụt đàn: ${loss} con (${lossPct}%)</div></div></div>${totalLitters > 0 ? `<div class="grid grid-cols-2 gap-2"><div class="p-2 rounded-xl ${avgPerLitter >= 10.5 ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'} border text-center"><div class="text-[10px] font-semibold ${avgPerLitter >= 10.5 ? 'text-emerald-800' : 'text-amber-800'}">Con sống TB/ổ (MT ≥10.5)</div><div class="text-sm font-extrabold ${avgPerLitter >= 10.5 ? 'text-emerald-700' : 'text-amber-700'}">${avgPerLitter.toFixed(1)} con</div></div><div class="p-2 rounded-xl ${survivalRate >= 90 ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} border text-center"><div class="text-[10px] font-semibold ${survivalRate >= 90 ? 'text-emerald-800' : 'text-rose-800'}">Tỷ lệ sống (MT ≥90%)</div><div class="text-sm font-extrabold ${survivalRate >= 90 ? 'text-emerald-700' : 'text-rose-700'}">${survivalRate.toFixed(1)}%</div></div></div>` : ''}${estFcr > 0 ? `<div class="p-2 rounded-xl ${estFcr <= 2.7 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-900'} border text-[11px] flex items-center justify-between"><span><b>FCR Lợn thịt (ô đã xuất sạch)</b> (${Math.round(clearedMeatFeedKg).toLocaleString('vi-VN')}kg ÷ ${clearedMeatSoldKg.toLocaleString('vi-VN')}kg):</span><b class="text-sm">${estFcr.toFixed(2)} ${estFcr <= 2.7 ? '✓' : '⚠️'}</b></div>` : ''}${lowItems.length > 0 ? `<div class="p-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900"><b>⚠️ Sắp hết kho:</b> ${lowItems.join(', ')}</div>` : ''}${soonExp.length > 0 ? `<div class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-800"><b>⏳ Sắp/đã hết HSD:</b> ${soonExp.join(', ')}</div>` : ''}`;
 
             const chartEl = document.getElementById('repChart6Months'), months = [], refDate = new Date();
             for (let i = 5; i >= 0; i--) { const d = new Date(refDate.getFullYear(), refDate.getMonth() - i, 1); months.push({ ym: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: `T${d.getMonth() + 1}`, inc: 0, exp: 0 }); }
@@ -3505,7 +3638,7 @@
                 const safeKey = g.name.toLowerCase().replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                 const boxCls = mode === 'pay' ? 'bg-rose-50/60 border-rose-200' : 'bg-amber-50/60 border-amber-200', amtCls = mode === 'pay' ? 'text-rose-700' : 'text-amber-800';
                 const itemsHtml = g.items.sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(it => {
-                    const payHist = Array.isArray(it.payments) && it.payments.length > 0 ? it.payments.map(p => `<div class="text-[10px] text-emerald-700 pl-2">↳ Đã TT ${fmtDateVN(p.date)}: <b>${fmtMoney(p.amount)}</b></div>`).join('') : '';
+                    const payHist = Array.isArray(it.payments) && it.payments.length > 0 ? it.payments.map(p => `<div class="text-[10px] text-emerald-700 pl-2">↳ Đã TT ${fmtDateVN(p.date)}: <b>${fmtMoney(p.amount)}</b>${p.method ? ` (${p.method})` : ''}</div>`).join('') : '';
                     return `<div class="p-2 rounded-lg bg-white border border-slate-200/80 space-y-1"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-[11px] font-bold text-slate-800 truncate">${fmtDateVN(it.date)} • ${it.note || it.category}</div><div class="text-[10px] text-slate-500">Tổng: ${fmtMoney(it.total)}${it.discountAmount > 0 ? ` • CK: -${fmtMoney(it.discountAmount)}` : ''} • Đã TT: ${fmtMoney(it.paidAmount || 0)}</div></div><button type="button" onclick="payDebt('${it.id}')" class="px-2 py-1 rounded-lg ${mode === 'pay' ? 'bg-rose-600 text-white' : 'bg-amber-500 text-white'} text-[10px] font-bold shrink-0">${mode === 'pay' ? 'Trả nợ' : 'Thu nợ'}</button></div>${payHist}</div>`;
                 }).join('');
                 return `<details class="rounded-xl border ${boxCls} overflow-hidden"><summary class="p-2.5 flex items-center justify-between gap-2 cursor-pointer"><div class="min-w-0"><div class="font-bold text-slate-800 truncate">${mode === 'pay' ? '🏪' : '👤'} ${g.name}</div><div class="text-[10px] text-slate-500">Tổng: ${fmtMoney(g.total)} • Đã TT: ${fmtMoney(g.paid)} • ${g.items.length} phiếu</div></div><div class="text-right shrink-0"><div class="font-extrabold ${amtCls}">${fmtMoney(g.remain)}</div><div class="text-[9px] text-slate-400">Chạm xem ▾</div></div></summary><div class="px-2.5 pb-2.5 pt-1.5 border-t border-slate-200/60 space-y-1.5">${itemsHtml}<button type="button" onclick="copyDebtReconcileText('${safeKey}', '${mode}')" class="w-full py-2 rounded-lg bg-white border border-slate-300 text-[11px] font-bold text-slate-700 active:scale-95 transition">📋 Sao chép đối chiếu gửi Zalo</button></div></details>`;
@@ -3614,7 +3747,7 @@
                 ws0.addRow(['KẾT QUẢ KINH DOANH', 'Số tiền (đ)', '', '']); ws0.addRow(['Tổng Doanh thu', totInc, '', '']); ws0.addRow(['Tổng Chi phí', totExp, '', '']);
                 const s0Profit = ws0.rowCount + 1; ws0.addRow(['Lợi nhuận ròng', profit, '', '']); ws0.addRow(['Phải thu (Khách nợ)', dIn, '', '']); ws0.addRow(['Phải trả (Trại nợ)', dOut, '', '']); ws0.addRow([]);
                 const s0AreaH = ws0.rowCount + 1; ws0.addRow(['HIỆU QUẢ KHU VỰC', 'Doanh thu (đ)', 'Chi phí (đ)', 'Lãi / Lỗ (đ)']); Object.entries(areaMap).forEach(([k, v]) => ws0.addRow([k, v.inc, v.exp, v.inc - v.exp])); ws0.addRow([]);
-                const s0HerdH = ws0.rowCount + 1; ws0.addRow(['TỔNG ĐÀN HIỆN TẠI', 'Số con', '', '']); Object.entries(areas).forEach(([k, v]) => ws0.addRow([k, Math.max(0, v), '', '']));
+                const s0HerdH = ws0.rowCount + 1; ws0.addRow(['TỔNG ĐÀN HIỆN TẠI', 'Số con', '', '']); Object.entries(areas).forEach(([k, v]) => ws0.addRow([k === 'Đực giống' ? 'Chuồng đực' : k, Math.max(0, v), '', '']));
                 const s0HerdT = ws0.rowCount + 1; ws0.addRow(['Tổng đàn', totalHerd, '', '']); ws0.addRow(['Hao hụt / Chết', loss, '', '']);
                 const s0End = ws0.rowCount; addSignBlock(ws0, 4); styleTable(ws0, 4, { startRow: s0Start, endRow: s0End, sectionRows: [s0Start, s0AreaH, s0HerdH], totalRows: [s0Profit, s0HerdT], numCols: [2, 3, 4] });
 
@@ -3627,7 +3760,7 @@
                 const ws2 = wb.addWorksheet('2. Dan lon'), s2Start = addCleanTitle(ws2, 8, 'BÁO CÁO BIẾN ĐỘNG ĐÀN LỢN', `Tổng đàn: ${totalHerd} con  |  ${vnLongDate}`);
                 ws2.addRow(['Ngày', 'Loại', 'Từ khu', 'Sang khu', 'Số con', 'Chết lưu', 'Mã lô', 'Ghi chú / Lý do']);
                 const hLab = { birth: 'Mới đẻ', buy: 'Mua/Nhập', sell: 'Bán lợn', death: 'Chết/Loại', move: 'Chuyển ô' };
-                db.herd.forEach(h => ws2.addRow([fmtDateVN(h.date), hLab[h.type] || h.type, h.area || '', h.toArea || '', Number(h.count || 0), Number(h.stillborn || 0), h.batchCode || '', [h.deathReason, h.bloodline, h.note].filter(Boolean).join(' - ')]));
+                db.herd.forEach(h => ws2.addRow([fmtDateVN(h.date), hLab[h.type] || h.type, h.area === 'Đực giống' ? 'Chuồng đực' : (h.area || ''), h.toArea === 'Đực giống' ? 'Chuồng đực' : (h.toArea || ''), Number(h.count || 0), Number(h.stillborn || 0), h.batchCode || '', [h.deathReason, h.bloodline, h.note].filter(Boolean).join(' - ')]));
                 const s2End = ws2.rowCount; addSignBlock(ws2, 8, ['Người lập biểu', 'Quản lý chuồng', 'Chủ trang trại duyệt']); styleTable(ws2, 8, { landscape: true, startRow: s2Start, endRow: s2End, headerRow: s2Start, numCols: [5, 6], centerCols: [1, 2] });
 
                 const ws3 = wb.addWorksheet('3. Kho'), s3Start = addCleanTitle(ws3, 9, 'BÁO CÁO NHẬP / XUẤT KHO', vnLongDate);
@@ -3667,7 +3800,7 @@
         }
         function importBackupJSON(event) {
             const file = event.target.files && event.target.files[0]; if (!file) return;
-            const reader = new FileReader(); reader.onload = e => { try { db = Object.assign(getEmptyDB(), JSON.parse(e.target.result)); saveDB(); renderAll(); showToast('Khôi phục dữ liệu thành công!'); } catch (err) { showToast('File sao lưu không hợp lệ!'); } };
+            const reader = new FileReader(); reader.onload = e => { try { db = Object.assign(getEmptyDB(), JSON.parse(e.target.result)); ensureDefaultPens(); saveDB(); renderAll(); showToast('Khôi phục dữ liệu thành công!'); } catch (err) { showToast('File sao lưu không hợp lệ!'); } };
             reader.readAsText(file); event.target.value = '';
         }
         function openPinSetupModal() { document.getElementById('pinSetupCode').value = localStorage.getItem('quan_ly_trang_trai_pin') || ''; document.getElementById('pinSetupHint').value = localStorage.getItem('quan_ly_trang_trai_pin_hint') || ''; document.getElementById('pinSetupModal').classList.remove('hidden'); }
@@ -3760,11 +3893,11 @@
         if (localStorage.getItem('quan_ly_trang_trai_pin')) document.getElementById('pinLockScreen').classList.remove('hidden');
     </script>
 
-    <!-- ==================== FIREBASE: TỰ ĐỘNG TÁCH THÁNG (SUBCOLLECTION) + FALLBACK AN TOÀN ==================== -->
+    <!-- ==================== FIREBASE v2.4.5: ĐỦ 4 HÀM LÕI + DIRTY CHUNKS + STORAGE + CHỐNG GHI ĐÈ OFFLINE ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, getDocs, collection, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, getDocs, collection, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
         const firebaseConfig = {
@@ -3776,43 +3909,171 @@
             appId: "1:795294905191:web:5fd0d396b07c7bf07bf5c2",
             measurementId: "G-YKJWWNT69B"
         };
-        let fbAuth = null, fbDb = null, fbStorage = null, fbInitError = '', currentUser = null, unsubSnapshot = null, hasPendingSync = false, isApplyingRemote = false, useChunkedSync = true;
-        function setSyncUI(text, showRetry = false) { const statusEl = document.getElementById('cloudStatusText'), retryEl = document.getElementById('btnRetrySync'); if (statusEl) statusEl.textContent = text; if (retryEl) retryEl.classList.toggle('hidden', !showRetry); }
-        window.uploadImageToCloudStorage = async function (dataUrl, folder = 'images') {
-            if (!fbStorage || !currentUser || !dataUrl || !dataUrl.startsWith('data:')) return '';
+
+        function groupByMonth(arr) {
+            const out = {};
+            if (!Array.isArray(arr)) return out;
+            for (const item of arr) {
+                if (!item || typeof item !== 'object') continue;
+                const d = String(item.date || item.startDate || '').trim();
+                const ym = /^\d{4}-\d{2}/.test(d) ? d.slice(0, 7) : 'other';
+                if (!out[ym]) out[ym] = [];
+                out[ym].push(item);
+            }
+            return out;
+        }
+        function normalizeCloudPayload(data) {
+            if (!data || typeof data !== 'object') return null;
+            const raw = (data.db && typeof data.db === 'object') ? data.db : data;
+            if (!raw) return null;
+            return {
+                finance: Array.isArray(raw.finance) ? raw.finance : [],
+                herd: Array.isArray(raw.herd) ? raw.herd : [],
+                batches: Array.isArray(raw.batches) ? raw.batches : [],
+                pens: Array.isArray(raw.pens) ? raw.pens : [],
+                lowStockAlerts: Array.isArray(raw.lowStockAlerts) ? raw.lowStockAlerts : [],
+                inventory: Array.isArray(raw.inventory) ? raw.inventory : [],
+                schedule: Array.isArray(raw.schedule) ? raw.schedule : [],
+                lockedMonths: Array.isArray(raw.lockedMonths) ? raw.lockedMonths : [],
+                scheduleRules: raw.scheduleRules || null,
+                auditLog: Array.isArray(raw.auditLog) ? raw.auditLog : [],
+                sowBreakdown: raw.sowBreakdown || { waiting: 0, mated: 0, pregnant: 0, cull: 0 }
+            };
+        }
+        function mergeArrayById(localArr, remoteArr) {
+            const map = new Map();
+            const addOrUpdate = (item) => {
+                if (!item || !item.id) return;
+                const prev = map.get(item.id);
+                if (!prev) { map.set(item.id, item); return; }
+                const pTs = String(prev.updatedAt || prev.createdAt || prev.date || '');
+                const nTs = String(item.updatedAt || item.createdAt || item.date || '');
+                if (nTs >= pTs) map.set(item.id, item);
+            };
+            (Array.isArray(remoteArr) ? remoteArr : []).forEach(addOrUpdate);
+            (Array.isArray(localArr) ? localArr : []).forEach(addOrUpdate);
+            return Array.from(map.values());
+        }
+        function mergeUniqueStrings(a, b) {
+            return Array.from(new Set([].concat(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []).map(x => String(x || '').trim()).filter(Boolean)));
+        }
+        function simpleHash(str) {
+            let h = 5381;
+            for (let i = 0; i < str.length; i++) h = ((h << 5) + h) ^ str.charCodeAt(i);
+            return `${str.length}_${(h >>> 0).toString(36)}`;
+        }
+        function buildChunkPayloads(sourceDb) {
+            const chunks = {};
+            chunks.meta = {
+                batches: sourceDb.batches || [],
+                pens: sourceDb.pens || [],
+                lowStockAlerts: sourceDb.lowStockAlerts || [],
+                lockedMonths: sourceDb.lockedMonths || [],
+                scheduleRules: sourceDb.scheduleRules || null,
+                auditLog: (sourceDb.auditLog || []).slice(0, 120),
+                sowBreakdown: sourceDb.sowBreakdown || { waiting: 0, mated: 0, pregnant: 0, cull: 0 }
+            };
+            const groups = [
+                ['finance', groupByMonth(sourceDb.finance)],
+                ['herd', groupByMonth(sourceDb.herd)],
+                ['inventory', groupByMonth(sourceDb.inventory)],
+                ['schedule', groupByMonth(sourceDb.schedule)]
+            ];
+            for (const [prefix, grouped] of groups) {
+                for (const [ym, items] of Object.entries(grouped)) {
+                    chunks[`${prefix}_${ym}`] = { items };
+                }
+            }
+            return chunks;
+        }
+        function mergeFullDB(localDb, remoteDb) {
+            return {
+                finance: mergeArrayById(localDb.finance, remoteDb.finance),
+                herd: mergeArrayById(localDb.herd, remoteDb.herd),
+                batches: mergeArrayById(localDb.batches, remoteDb.batches),
+                pens: mergeArrayById(localDb.pens, remoteDb.pens),
+                lowStockAlerts: mergeUniqueStrings(localDb.lowStockAlerts, remoteDb.lowStockAlerts),
+                inventory: mergeArrayById(localDb.inventory, remoteDb.inventory),
+                schedule: mergeArrayById(localDb.schedule, remoteDb.schedule),
+                lockedMonths: mergeUniqueStrings(localDb.lockedMonths, remoteDb.lockedMonths),
+                scheduleRules: localDb.scheduleRules || remoteDb.scheduleRules || null,
+                auditLog: mergeArrayById(localDb.auditLog, remoteDb.auditLog).slice(0, 120),
+                sowBreakdown: localDb.sowBreakdown || remoteDb.sowBreakdown || { waiting: 0, mated: 0, pregnant: 0, cull: 0 }
+            };
+        }
+
+        let fbAuth = null, fbDb = null, fbStorage = null, fbInitError = '', currentUser = null;
+        let unsubSnapshot = null, unsubChunksSnapshot = null, hasPendingSync = false, isApplyingRemote = false, useChunkedSync = true;
+        const syncedChunkHashes = new Map();
+
+        window.uploadImageToCloudStorage = async function (dataUrl, folder = 'uploads') {
+            if (!fbStorage || !currentUser || !dataUrl) return null;
             try {
-                const path = `users/${currentUser.uid}/${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}.jpg`;
+                const path = `users/${currentUser.uid}/${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
                 const storageRef = ref(fbStorage, path);
                 await uploadString(storageRef, dataUrl, 'data_url');
                 return await getDownloadURL(storageRef);
-            } catch (err) { console.warn('Lỗi tải ảnh lên Storage:', err); return ''; }
+            } catch (err) {
+                console.warn('Upload Storage failed:', err);
+                return null;
+            }
         };
-        function mergeArrayById(localArr, cloudArr) {
-            const map = new Map();
-            (Array.isArray(cloudArr) ? cloudArr : []).forEach(item => { if (item && item.id) map.set(item.id, item); });
-            (Array.isArray(localArr) ? localArr : []).forEach(item => { if (item && item.id && !map.has(item.id)) map.set(item.id, item); });
-            return Array.from(map.values());
+
+        function recordSyncedHashes(sourceDb) {
+            syncedChunkHashes.clear();
+            const chunks = buildChunkPayloads(sourceDb);
+            for (const [id, data] of Object.entries(chunks)) {
+                syncedChunkHashes.set(id, simpleHash(JSON.stringify(data)));
+            }
         }
-        function mergeUniqueStrings(localArr, cloudArr) { return Array.from(new Set([...(Array.isArray(cloudArr) ? cloudArr : []), ...(Array.isArray(localArr) ? localArr : [])])); }
-        function groupByMonth(arr) {
-            const out = {};
-            (Array.isArray(arr) ? arr : []).forEach(item => {
-                const ym = (item && item.date && /^\d{4}-\d{2}/.test(item.date)) ? item.date.slice(0, 7) : 'legacy';
-                if (!out[ym]) out[ym] = [];
-                out[ym].push(item);
+        function setSyncUI(text, showRetry = false) {
+            const statusEl = document.getElementById('cloudStatusText'), retryEl = document.getElementById('btnRetrySync');
+            if (statusEl) statusEl.textContent = text;
+            if (retryEl) retryEl.classList.toggle('hidden', !showRetry);
+        }
+        function clearRealtimeListeners() {
+            if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
+            if (unsubChunksSnapshot) { unsubChunksSnapshot(); unsubChunksSnapshot = null; }
+        }
+        function readChunkSnapshot(chunkSnap) {
+            const loaded = getEmptyDB();
+            chunkSnap.forEach(d => {
+                const id = d.id, data = d.data() || {};
+                if (id === 'meta') {
+                    loaded.batches = Array.isArray(data.batches) ? data.batches : [];
+                    loaded.pens = Array.isArray(data.pens) ? data.pens : [];
+                    loaded.lowStockAlerts = Array.isArray(data.lowStockAlerts) ? data.lowStockAlerts : [];
+                    loaded.lockedMonths = Array.isArray(data.lockedMonths) ? data.lockedMonths : [];
+                    loaded.scheduleRules = data.scheduleRules || null;
+                    loaded.auditLog = Array.isArray(data.auditLog) ? data.auditLog : [];
+                    loaded.sowBreakdown = data.sowBreakdown || { waiting: 0, mated: 0, pregnant: 0, cull: 0 };
+                } else if (id.startsWith('finance_')) loaded.finance = loaded.finance.concat(data.items || []);
+                else if (id.startsWith('herd_')) loaded.herd = loaded.herd.concat(data.items || []);
+                else if (id.startsWith('inventory_')) loaded.inventory = loaded.inventory.concat(data.items || []);
+                else if (id.startsWith('schedule_')) loaded.schedule = loaded.schedule.concat(data.items || []);
             });
-            return out;
-        }
-        function normalizeCloudPayload(raw) {
-            if (!raw || typeof raw !== 'object') return null;
-            if (raw.db && typeof raw.db === 'object') return raw.db;
-            if (raw.data && typeof raw.data === 'object') return raw.data;
-            if (raw.appData && typeof raw.appData === 'object') return raw.appData;
-            if (Array.isArray(raw.finance) || Array.isArray(raw.herd) || Array.isArray(raw.inventory) || Array.isArray(raw.schedule)) return raw;
-            return null;
+            return loaded;
         }
         function attachRealtimeListener(uid) {
-            if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
+            clearRealtimeListeners();
+            unsubChunksSnapshot = onSnapshot(collection(fbDb, 'users', uid, 'chunks'), (chunkSnap) => {
+                if (chunkSnap.empty || (chunkSnap.metadata && chunkSnap.metadata.hasPendingWrites)) return;
+                const loaded = readChunkSnapshot(chunkSnap);
+                isApplyingRemote = true;
+                try {
+                    if (hasPendingSync) {
+                        db = mergeFullDB(db, loaded);
+                        window.saveLocalOnly(); renderActiveTab();
+                        setSyncUI('⚠️ Đang gộp dữ liệu Offline...', true);
+                    } else {
+                        db = loaded;
+                        recordSyncedHashes(db);
+                        window.saveLocalOnly(); renderActiveTab();
+                        if (currentUser) setSyncUI(`☁️ ${currentUser.email} (đã tách tháng)`, false);
+                    }
+                } finally { isApplyingRemote = false; }
+            }, () => {});
+
             unsubSnapshot = onSnapshot(doc(fbDb, 'users', uid), (snap) => {
                 if (!snap.exists() || (snap.metadata && snap.metadata.hasPendingWrites)) return;
                 const d = snap.data();
@@ -3820,26 +4081,24 @@
                 const cloudData = normalizeCloudPayload(d); if (!cloudData) return;
                 isApplyingRemote = true;
                 try {
-                    db = {
-                        finance: mergeArrayById(db.finance, cloudData.finance), herd: mergeArrayById(db.herd, cloudData.herd),
-                        batches: mergeArrayById(db.batches, cloudData.batches), pens: mergeArrayById(db.pens, cloudData.pens),
-                        lowStockAlerts: mergeUniqueStrings(db.lowStockAlerts, cloudData.lowStockAlerts), inventory: mergeArrayById(db.inventory, cloudData.inventory),
-                        schedule: mergeArrayById(db.schedule, cloudData.schedule), lockedMonths: mergeUniqueStrings(db.lockedMonths, cloudData.lockedMonths),
-                        scheduleRules: cloudData.scheduleRules || db.scheduleRules || null,
-                        auditLog: mergeArrayById(db.auditLog, cloudData.auditLog).slice(0, 120),
-                        sowBreakdown: cloudData.sowBreakdown || db.sowBreakdown || { waiting: 0, mated: 0, pregnant: 0, cull: 0 }
-                    };
-                    window.saveLocalOnly(); renderAll(); if (currentUser && !hasPendingSync) setSyncUI(`☁️ ${currentUser.email}`, false);
+                    db = mergeFullDB(db, cloudData);
+                    window.saveLocalOnly(); renderActiveTab();
+                    if (currentUser && !hasPendingSync) setSyncUI(`☁️ ${currentUser.email}`, false);
                 } finally { isApplyingRemote = false; }
             }, () => setSyncUI('⚠️ Mất kết nối đồng bộ', true));
         }
-        window.addEventListener('online', () => { if (currentUser && hasPendingSync) { showToast('Đã có mạng trở lại, đang đồng bộ...'); window.pushToCloud(true); } });
+        window.addEventListener('online', () => {
+            if (currentUser && hasPendingSync) {
+                showToast('Đã có mạng trở lại, đang đồng bộ...');
+                window.pushToCloud(true);
+            }
+        });
         try {
             const fbApp = initializeApp(firebaseConfig); fbAuth = getAuth(fbApp); fbDb = getFirestore(fbApp); fbStorage = getStorage(fbApp);
             getRedirectResult(fbAuth).then((res) => { if (res && res.user) showToast('Đăng nhập Google thành công!'); }).catch((err) => { if (err) showToast('Lỗi đăng nhập: ' + (err.code || err.message)); });
             onAuthStateChanged(fbAuth, async (user) => {
                 currentUser = user; const btnEl = document.getElementById('btnGoogleAuth');
-                if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; } hasPendingSync = false;
+                clearRealtimeListeners(); hasPendingSync = false; syncedChunkHashes.clear();
                 if (user) {
                     window.activeStorageKey = `quan_ly_trang_trai_db_v1_${user.uid}`;
                     window.loadDBForKey(window.activeStorageKey); renderAll();
@@ -3857,7 +4116,7 @@
         }
         window.handleGoogleAuth = async function () {
             if (!fbAuth) { showToast(fbInitError ? ('Lỗi Firebase: ' + fbInitError) : 'Đang kết nối Firebase, bạn đợi 2 giây rồi bấm lại nhé!'); return; }
-            if (currentUser) { if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; } await signOut(fbAuth); showToast('Đã đăng xuất tài khoản Google'); return; }
+            if (currentUser) { clearRealtimeListeners(); await signOut(fbAuth); showToast('Đã đăng xuất tài khoản Google'); return; }
             const provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: 'select_account' });
             try { await signInWithPopup(fbAuth, provider); showToast('Đăng nhập Google thành công!'); }
             catch (err) {
@@ -3867,26 +4126,29 @@
             }
         };
         async function pushChunkedToCloud(uid) {
-            const meta = {
-                batches: db.batches || [], pens: db.pens || [], lowStockAlerts: db.lowStockAlerts || [],
-                lockedMonths: db.lockedMonths || [], scheduleRules: db.scheduleRules || null,
-                auditLog: (db.auditLog || []).slice(0, 120),
-                sowBreakdown: db.sowBreakdown || { waiting: 0, mated: 0, pregnant: 0, cull: 0 },
-                updatedAt: new Date().toISOString()
-            };
-            await setDoc(doc(fbDb, 'users', uid, 'chunks', 'meta'), meta);
-            const collections = [
-                ['finance', groupByMonth(db.finance)],
-                ['herd', groupByMonth(db.herd)],
-                ['inventory', groupByMonth(db.inventory)],
-                ['schedule', groupByMonth(db.schedule)]
-            ];
-            for (const [prefix, grouped] of collections) {
-                for (const [ym, items] of Object.entries(grouped)) {
-                    await setDoc(doc(fbDb, 'users', uid, 'chunks', `${prefix}_${ym}`), { items, updatedAt: new Date().toISOString() });
+            const chunks = buildChunkPayloads(db);
+            const nowIso = new Date().toISOString();
+            const isFirstPush = syncedChunkHashes.size === 0;
+            let writeCount = 0;
+
+            for (const [docId, payload] of Object.entries(chunks)) {
+                const h = simpleHash(JSON.stringify(payload));
+                if (!isFirstPush && syncedChunkHashes.get(docId) === h) continue;
+                await setDoc(doc(fbDb, 'users', uid, 'chunks', docId), { ...payload, updatedAt: nowIso });
+                syncedChunkHashes.set(docId, h);
+                writeCount++;
+            }
+            for (const oldId of Array.from(syncedChunkHashes.keys())) {
+                if (!Object.prototype.hasOwnProperty.call(chunks, oldId)) {
+                    await deleteDoc(doc(fbDb, 'users', uid, 'chunks', oldId));
+                    syncedChunkHashes.delete(oldId);
+                    writeCount++;
                 }
             }
-            await setDoc(doc(fbDb, 'users', uid), { chunkedMode: true, updatedAt: new Date().toISOString() }, { merge: true });
+            if (isFirstPush) {
+                await setDoc(doc(fbDb, 'users', uid), { chunkedMode: true, updatedAt: nowIso }, { merge: true });
+            }
+            return writeCount;
         }
         window.pushToCloud = async function (showSuccessToast = false) {
             if (!fbDb || !currentUser || isApplyingRemote) return;
@@ -3910,7 +4172,11 @@
                 await setDoc(doc(fbDb, 'users', currentUser.uid), payload, { merge: true });
                 hasPendingSync = false; setSyncUI(`☁️ ${currentUser.email}`, false);
                 if (showSuccessToast) showToast('Đã đồng bộ lên Google Cloud!');
-            } catch (err) { hasPendingSync = true; setSyncUI('⚠️ Chưa lưu lên mây (bấm Thử lại)', true); showToast('Chưa đẩy được lên mây! Kiểm tra mạng rồi bấm "Thử lại".'); }
+            } catch (err) {
+                hasPendingSync = true;
+                setSyncUI('⚠️ Chưa lưu lên mây (bấm Thử lại)', true);
+                showToast('Chưa đẩy được lên mây! Kiểm tra mạng rồi bấm "Thử lại".');
+            }
         };
         async function pullFromCloud(uid) {
             if (!fbDb || !uid) return;
@@ -3918,25 +4184,11 @@
                 try {
                     const chunkSnap = await getDocs(collection(fbDb, 'users', uid, 'chunks'));
                     if (!chunkSnap.empty) {
-                        const loaded = getEmptyDB();
-                        chunkSnap.forEach(d => {
-                            const id = d.id, data = d.data() || {};
-                            if (id === 'meta') {
-                                loaded.batches = Array.isArray(data.batches) ? data.batches : [];
-                                loaded.pens = Array.isArray(data.pens) ? data.pens : [];
-                                loaded.lowStockAlerts = Array.isArray(data.lowStockAlerts) ? data.lowStockAlerts : [];
-                                loaded.lockedMonths = Array.isArray(data.lockedMonths) ? data.lockedMonths : [];
-                                loaded.scheduleRules = data.scheduleRules || null;
-                                loaded.auditLog = Array.isArray(data.auditLog) ? data.auditLog : [];
-                                loaded.sowBreakdown = data.sowBreakdown || { waiting: 0, mated: 0, pregnant: 0, cull: 0 };
-                            } else if (id.startsWith('finance_')) loaded.finance = loaded.finance.concat(data.items || []);
-                            else if (id.startsWith('herd_')) loaded.herd = loaded.herd.concat(data.items || []);
-                            else if (id.startsWith('inventory_')) loaded.inventory = loaded.inventory.concat(data.items || []);
-                            else if (id.startsWith('schedule_')) loaded.schedule = loaded.schedule.concat(data.items || []);
-                        });
+                        const loaded = readChunkSnapshot(chunkSnap);
                         isApplyingRemote = true;
                         try {
                             db = loaded;
+                            recordSyncedHashes(db);
                             if (ensureDefaultPens()) window.pushToCloud(false);
                             window.saveLocalOnly(); renderAll(); setSyncUI(`☁️ ${currentUser.email} (đã tách tháng)`, false); showToast('Đã đồng bộ dữ liệu theo tháng!');
                         } finally { isApplyingRemote = false; }
@@ -3950,15 +4202,7 @@
                     if (cloudData) {
                         isApplyingRemote = true;
                         try {
-                            db = {
-                                finance: Array.isArray(cloudData.finance) ? cloudData.finance : [], herd: Array.isArray(cloudData.herd) ? cloudData.herd : [],
-                                batches: Array.isArray(cloudData.batches) ? cloudData.batches : [], pens: Array.isArray(cloudData.pens) ? cloudData.pens : [],
-                                lowStockAlerts: Array.isArray(cloudData.lowStockAlerts) ? cloudData.lowStockAlerts : [], inventory: Array.isArray(cloudData.inventory) ? cloudData.inventory : [],
-                                schedule: Array.isArray(cloudData.schedule) ? cloudData.schedule : [], lockedMonths: Array.isArray(cloudData.lockedMonths) ? cloudData.lockedMonths : [],
-                                scheduleRules: cloudData.scheduleRules || null,
-                                auditLog: Array.isArray(cloudData.auditLog) ? cloudData.auditLog.slice(0, 120) : [],
-                                sowBreakdown: cloudData.sowBreakdown || { waiting: 0, mated: 0, pregnant: 0, cull: 0 }
-                            };
+                            db = cloudData;
                             if (ensureDefaultPens()) window.pushToCloud(false);
                             window.saveLocalOnly(); renderAll(); setSyncUI(`☁️ ${currentUser.email}`, false); showToast('Đã đồng bộ dữ liệu từ mây!');
                         } finally { isApplyingRemote = false; }

@@ -480,6 +480,26 @@
                 </div>
                 <div id="activeBatchesContainer" class="space-y-2.5 text-xs text-slate-500">Chưa có đợt đẻ nào. Bấm <b>+ Tạo đợt</b> nếu muốn theo dõi cả đợt nái.</div>
             </div>
+
+            <div id="moveHistoryCard" class="bg-white rounded-2xl p-3.5 shadow-sm border border-blue-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <h2 class="text-sm font-bold text-slate-800">⇄ Lịch sử chuyển đàn</h2>
+                        <p id="moveHistorySummary" class="text-[10px] text-slate-500">Chưa có lần chuyển nào.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-[1fr_120px_96px] gap-1.5">
+                    <input type="text" id="moveHistSearch" oninput="resetMoveHistLimit();renderMoveHistory()" placeholder="🔍 Tìm ô, mã lô, ghi chú..." class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-800" />
+                    <input type="month" id="moveHistMonth" onchange="resetMoveHistLimit();renderMoveHistory()" class="px-2 py-2 rounded-xl border border-slate-200 text-xs text-slate-800" />
+                    <select id="moveHistRole" onchange="resetMoveHistLimit();renderMoveHistory()" class="px-2 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">
+                        <option value="all">Tất cả</option>
+                        <option value="piglet">Lợn/con</option>
+                        <option value="sow">Nái mẹ</option>
+                    </select>
+                </div>
+                <div id="moveHistoryList" class="space-y-1.5 text-xs text-slate-500"></div>
+                <button type="button" id="moveHistMoreBtn" onclick="moveHistLimit += 30; renderMoveHistory()" class="hidden w-full py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Xem thêm</button>
+            </div>
         </section>
 
         <!-- ==================== TAB 3: KHO ==================== -->
@@ -1490,6 +1510,29 @@
             <div class="grid grid-cols-2 gap-2">
                 <button type="button" onclick="closePayDebtModal()" class="py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">Đóng</button>
                 <button type="button" onclick="submitPayDebtModal()" class="py-2.5 rounded-xl theme-btn-primary text-xs font-bold">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="moveEditModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between"><h3 id="meTitle" class="text-sm font-extrabold text-slate-800">✏️ Sửa lần chuyển đàn</h3><button type="button" onclick="closeMoveEditModal()" class="text-xs font-bold text-slate-400">Đóng</button></div>
+            <p class="text-[10px] text-amber-700 font-semibold">Với lần chuyển đàn: đổi ô / số con sẽ tự cập nhật số con trong các ô; Xóa sẽ trả con về ô cũ. Các loại khác (đẻ, chết, bán...) chỉ sửa sổ, không đổi số con trong ô.</p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Ngày</label><input type="date" id="meDate" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Số con</label><input type="number" id="meCount" min="1" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-800" /></div>
+                <div id="meFromWrap"><label class="block text-[11px] font-semibold text-slate-500 mb-1">Từ ô</label><select id="meFrom" class="me-area px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800"></select></div>
+                <div id="meToWrap"><label class="block text-[11px] font-semibold text-slate-500 mb-1">Sang ô</label><select id="meTo" class="me-area px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800"></select></div>
+                <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Đối tượng</label><select id="meRole" class="px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800"><option value="piglet">Lợn / con</option><option value="sow">Nái mẹ</option></select></div>
+                <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Mã lô</label><input type="text" id="meBatch" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" /></div>
+            </div>
+            <div id="meReasonWrap" class="hidden"><label class="block text-[11px] font-semibold text-slate-500 mb-1">Lý do chết / loại</label><input type="text" id="meReason" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Ghi chú</label><input type="text" id="meNote" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800" /></div>
+            <p id="meSellWarn" class="hidden text-[10px] text-rose-600 font-semibold">Bản ghi bán có thể liên kết phiếu Thu Chi. Sửa/xóa ở đây không đổi tiền bên Thu Chi.</p>
+            <div class="grid grid-cols-3 gap-2 pt-1">
+                <button type="button" onclick="deleteMoveRecord()" class="py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">Xóa</button>
+                <button type="button" onclick="closeMoveEditModal()" class="py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">Hủy</button>
+                <button type="button" onclick="saveMoveRecord()" class="py-2.5 rounded-xl theme-btn-primary text-xs font-bold">Lưu</button>
             </div>
         </div>
     </div>
@@ -3494,7 +3537,7 @@
             const batchKey = String(p.batch || '').trim().toLowerCase();
             const matched = (db.herd || []).filter(it => {
                 const bLow = String(it.batchCode || '').trim().toLowerCase();
-                return isNoteMatchingPen(it.note, p.name) || (batchKey && bLow === batchKey);
+                return isNoteMatchingPen(it.note, p.name) || it.fromPenId === p.id || it.toPenId === p.id || (batchKey && bLow === batchKey);
             }).slice(0, 10);
             badge.textContent = matched.length;
             if (matched.length === 0) { listEl.innerHTML = 'Chưa có biến động nào cho ô này.'; return; }
@@ -3502,7 +3545,7 @@
             listEl.innerHTML = matched.map(it => {
                 const roleTag = it.pigRole === 'sow' ? ' [nái]' : '';
                 const cls = it.type === 'death' ? 'text-rose-700' : (it.type === 'sell' ? 'text-amber-800' : 'text-slate-800');
-                return `<div class="p-1.5 rounded-lg bg-white border border-slate-200/80 flex items-start justify-between gap-2"><div class="min-w-0"><div class="font-bold ${cls}">${tLabel[it.type] || it.type} ${it.count} con${roleTag}${it.deathReason ? ` (${it.deathReason})` : ''}</div>${it.note ? `<div class="text-[10px] text-slate-500 truncate">${it.note}</div>` : ''}</div><span class="text-[10px] text-slate-400 shrink-0">${fmtDateVN(it.date).slice(0, 5)}</span></div>`;
+                return `<div class="p-1.5 rounded-lg bg-white border border-slate-200/80 flex items-start justify-between gap-2"><div class="min-w-0"><div class="font-bold ${cls}">${tLabel[it.type] || it.type} ${it.count} con${roleTag}${it.deathReason ? ` (${escHtml(it.deathReason)})` : ''}</div>${it.note ? `<div class="text-[10px] text-slate-500 truncate">${escHtml(it.note)}</div>` : ''}</div><div class="shrink-0 text-right"><div class="text-[10px] text-slate-400">${fmtDateVN(it.date).slice(0, 5)}</div><div class="flex items-center justify-end gap-2 mt-0.5"><button type="button" onclick="openMoveEdit('${escHtml(it.id)}')" class="text-[10px] font-semibold text-blue-600">Sửa</button><button type="button" onclick="deleteHerdFromPenHistory('${escHtml(it.id)}')" class="text-[10px] font-semibold text-rose-500">Xóa</button></div></div></div>`;
             }).join('');
         }
         function setPenMedWithdrawalDays(days) {
@@ -3782,7 +3825,7 @@
                     else dest.count = Math.max(0, (Number(dest.count) || 0) + take);
                     carryMedAndBatch(p, dest);
                     dest.cleanStatus = 'clean'; dest.updatedAt = today;
-                    db.herd.unshift({ id: genId('herd'), date: today, type: 'move', pigRole: 'sow', area: p.type, toArea: dest.type, count: take, batchCode: p.batch || '', note: `Chuyển ${take} nái mẹ: Ô ${p.name} → Ô ${dest.name}` });
+                    db.herd.unshift({ id: genId('herd'), date: today, type: 'move', pigRole: 'sow', fromPenId: p.id, toPenId: dest.id, area: p.type, toArea: dest.type, count: take, batchCode: p.batch || '', note: `Chuyển ${take} nái mẹ: Ô ${p.name} → Ô ${dest.name}` });
                     toastMsg = `Đã chuyển ${take} nái mẹ sang Ô ${dest.name}`;
                 } else {
                     const take = Math.min(Math.max(0, Number(p.count) || 0), qty);
@@ -3791,7 +3834,7 @@
                     dest.count = Math.max(0, (Number(dest.count) || 0) + take);
                     carryMedAndBatch(p, dest);
                     dest.cleanStatus = 'clean'; dest.updatedAt = today;
-                    db.herd.unshift({ id: genId('herd'), date: today, type: 'move', pigRole: 'piglet', area: p.type, toArea: dest.type, count: take, batchCode: p.batch || '', note: `Ô ${p.name} → Ô ${dest.name}` });
+                    db.herd.unshift({ id: genId('herd'), date: today, type: 'move', pigRole: 'piglet', fromPenId: p.id, toPenId: dest.id, area: p.type, toArea: dest.type, count: take, batchCode: p.batch || '', note: `Ô ${p.name} → Ô ${dest.name}` });
                     toastMsg = `Đã chuyển ${take} con sang Ô ${dest.name}`;
                 }
             }
@@ -4297,7 +4340,169 @@
             if (bObj && sum >= activeSplitRemain) bObj.stage = 'done';
             closeSplitLitterModal(); saveDB(); renderActiveTab(); showToast(`Đã chia lô ${code}: ${addedNotes.join(' • ')}`);
         }
+        let moveHistLimit = 30;
+        function resetMoveHistLimit() { moveHistLimit = 30; }
+        let editingMoveId = null;
+        function autoPickMoveRole() {
+            const f = (db.pens || []).find(p => p.id === document.getElementById('meFrom').value), t = (db.pens || []).find(p => p.id === document.getElementById('meTo').value);
+            if (!f || !t) return;
+            const isFarrow = x => x.type === 'Chuồng đẻ';
+            if (isFarrow(t) && !isFarrow(f) && (f.type === 'Nái' || f.type === 'Hậu bị')) document.getElementById('meRole').value = 'sow';
+            else if (!isFarrow(t) && !isFarrow(f)) document.getElementById('meRole').value = 'piglet';
+        }
+        function resolveMovePens(it) {
+            if (it.unlinked) return null;
+            const pens = db.pens || [];
+            let from = pens.find(p => p.id === it.fromPenId), to = pens.find(p => p.id === it.toPenId);
+            if (!from || !to) {
+                const m = String(it.note || '').match(/Ô\s+(.+?)\s*→\s*Ô\s+(.+)$/);
+                if (m) { from = pens.find(p => p.name === m[1].trim()); to = pens.find(p => p.name === m[2].trim()); }
+            }
+            return (from && to) ? { from, to } : null;
+        }
+        function moveFields(rec, from, to) {
+            const sow = rec.pigRole === 'sow';
+            return { src: (sow && from.type === 'Chuồng đẻ') ? 'sowCount' : 'count', dst: (sow && to.type === 'Chuồng đẻ') ? 'sowCount' : 'count' };
+        }
+        // dir=+1: áp dụng (trừ ô đi, cộng ô đến); dir=-1: hoàn lại. Trả về thông báo lỗi hoặc ''.
+        function applyMoveEffect(rec, from, to, dir, simulate) {
+            const n = Number(rec.count) || 0, f = moveFields(rec, from, to);
+            const giver = dir > 0 ? from : to, taker = dir > 0 ? to : from;
+            const gf = dir > 0 ? f.src : f.dst, tf = dir > 0 ? f.dst : f.src;
+            if ((Number(giver[gf]) || 0) < n) return `Ô ${giver.name} không còn đủ ${n} con để ${dir > 0 ? 'chuyển' : 'hoàn lại'}!`;
+            if (simulate) return '';
+            const today = todayStr();
+            giver[gf] = (Number(giver[gf]) || 0) - n;
+            taker[tf] = (Number(taker[tf]) || 0) + n;
+            taker.cleanStatus = 'clean'; taker.emptiedAt = '';
+            [giver, taker].forEach(p => { p.updatedAt = today; });
+            if ((Number(giver.count) || 0) === 0 && (Number(giver.sowCount) || 0) === 0) resetPenWhenEmpty(giver, today);
+            return '';
+        }
+        const MOVE_AREAS = [['Nái', 'Nái'], ['Đực giống', 'Chuồng đực'], ['Hậu bị', 'Hậu bị'], ['Chuồng đẻ', 'Chuồng đẻ'], ['Chuồng cai sữa', 'Cai sữa'], ['Lợn thịt', 'Lợn thịt']];
+        function openMoveEdit(id) {
+            const it = (db.herd || []).find(x => x.id === id); if (!it) return;
+            editingMoveId = id;
+            const isMove = it.type === 'move';
+            const typeName = { birth: 'đẻ', buy: 'nhập', sell: 'bán', death: 'chết / loại', move: 'chuyển đàn' }[it.type] || it.type;
+            document.getElementById('meTitle').textContent = `✏️ Sửa lần ${typeName}`;
+            document.getElementById('meFromWrap').classList.toggle('hidden', !isMove);
+            document.getElementById('meToWrap').classList.toggle('hidden', !isMove);
+            document.getElementById('meReasonWrap').classList.toggle('hidden', it.type !== 'death');
+            document.getElementById('meSellWarn').classList.toggle('hidden', it.type !== 'sell');
+            document.getElementById('meReason').value = it.deathReason || '';
+            const penOpts = (selId) => `<option value="">— Không gắn ô (chỉ sửa sổ) —</option>` + (db.pens || []).map(p => `<option value="${escHtml(p.id)}"${p.id === selId ? ' selected' : ''}>Ô ${escHtml(p.name)} (${escHtml(p.type === 'Đực giống' ? 'Chuồng đực' : p.type)} • ${Number(p.count) || 0} con)</option>`).join('');
+            const linked = isMove ? resolveMovePens(it) : null;
+            window._meOld = linked ? { from: linked.from.id, to: linked.to.id, count: Number(it.count) || 0, pigRole: it.pigRole === 'sow' ? 'sow' : 'piglet' } : null;
+            document.getElementById('meFrom').innerHTML = penOpts(linked ? linked.from.id : '');
+            document.getElementById('meTo').innerHTML = penOpts(linked ? linked.to.id : '');
+            document.getElementById('meFrom').onchange = document.getElementById('meTo').onchange = autoPickMoveRole;
+            document.getElementById('meDate').value = it.date || todayStr();
+            document.getElementById('meCount').value = Number(it.count) || 1;
+            document.getElementById('meRole').value = it.pigRole === 'sow' ? 'sow' : 'piglet';
+            document.getElementById('meBatch').value = it.batchCode || '';
+            document.getElementById('meNote').value = it.note || '';
+            document.getElementById('moveEditModal').classList.remove('hidden');
+        }
+        function closeMoveEditModal() { document.getElementById('moveEditModal').classList.add('hidden'); editingMoveId = null; }
+        function saveMoveRecord() {
+            const it = (db.herd || []).find(x => x.id === editingMoveId); if (!it) { closeMoveEditModal(); return; }
+            const date = document.getElementById('meDate').value, count = parseInt(document.getElementById('meCount').value, 10) || 0;
+            if (!date) { showToast('Vui lòng chọn ngày'); return; }
+            if (count <= 0) { showToast('Số con phải lớn hơn 0'); return; }
+            const before = `${it.type} ${it.area}→${it.toArea} ${it.count} con (${it.date})`;
+            const newRole = document.getElementById('meRole').value;
+            let pensChanged = false, newFrom = null, newTo = null;
+            if (it.type === 'move') {
+                const fId = document.getElementById('meFrom').value, tId = document.getElementById('meTo').value;
+                if ((fId && !tId) || (!fId && tId)) { showToast('Hãy chọn đủ cả ô đi và ô đến (hoặc để trống cả hai)'); return; }
+                if (fId && fId === tId) { showToast('Ô đi và ô đến phải khác nhau'); return; }
+                if (window._meOld && !fId) { showToast('Lần chuyển này đã gắn ô, hãy chọn ô đi và ô đến (muốn hủy thì bấm Xóa)'); return; }
+                const old = window._meOld;
+                newFrom = fId ? (db.pens || []).find(p => p.id === fId) : null;
+                newTo = tId ? (db.pens || []).find(p => p.id === tId) : null;
+                const oldRec = old ? { count: old.count, pigRole: old.pigRole } : null;
+                const oldFrom = old ? (db.pens || []).find(p => p.id === old.from) : null, oldTo = old ? (db.pens || []).find(p => p.id === old.to) : null;
+                // 1) hoàn lại hiệu lực cũ (nếu đã gắn ô)
+                let err = '';
+                if (oldRec && oldFrom && oldTo) err = applyMoveEffect(oldRec, oldFrom, oldTo, -1, true);
+                if (err) { showToast(err); return; }
+                const snap = JSON.stringify(db.pens);
+                if (oldRec && oldFrom && oldTo) applyMoveEffect(oldRec, oldFrom, oldTo, -1, false);
+                // 2) áp dụng mới
+                if (newFrom && newTo) {
+                    err = applyMoveEffect({ count, pigRole: newRole }, newFrom, newTo, 1, false);
+                    if (err) { db.pens = JSON.parse(snap); showToast(err); return; }
+                    pensChanged = true;
+                }
+                if (oldRec || pensChanged) pensChanged = true;
+                it.fromPenId = newFrom ? newFrom.id : ''; it.toPenId = newTo ? newTo.id : ''; it.unlinked = !(newFrom && newTo);
+                if (newFrom && newTo) {
+                    it.area = newFrom.type; it.toArea = newTo.type;
+                    const oldAuto = String(it.note || '').trim();
+                    const typed = document.getElementById('meNote').value.trim();
+                    if (typed === oldAuto) document.getElementById('meNote').value = newRole === 'sow' ? `Chuyển ${count} nái mẹ: Ô ${newFrom.name} → Ô ${newTo.name}` : `Ô ${newFrom.name} → Ô ${newTo.name}`;
+                }
+            }
+            it.date = date; it.count = count;
+            if (it.type === 'death') it.deathReason = document.getElementById('meReason').value.trim();
+            it.pigRole = document.getElementById('meRole').value;
+            it.batchCode = document.getElementById('meBatch').value.trim();
+            it.note = document.getElementById('meNote').value.trim();
+            it.updatedAt = new Date().toISOString();
+            addAuditLog('Sửa lịch sử đàn', `${before} → ${it.count} con (${it.date})`);
+            saveDB(); closeMoveEditModal(); renderActiveTab(); refreshActivePenHistory(); showToast(it.type === 'move' && newFrom && newTo ? `Đã sửa & chuyển ${count} con: Ô ${newFrom.name} → Ô ${newTo.name}` : 'Đã sửa bản ghi lịch sử');
+        }
+        function deleteMoveRecord() {
+            const id = editingMoveId; const it = (db.herd || []).find(x => x.id === id); if (!it) return;
+            const linked = it.type === 'move' ? resolveMovePens(it) : null;
+            if (linked) {
+                const err = applyMoveEffect(it, linked.from, linked.to, -1, true);
+                if (err) { showToast(err); return; }
+            }
+            const msg = linked ? `Xóa lần chuyển này và TRẢ ${it.count} con về Ô ${linked.from.name} (trừ khỏi Ô ${linked.to.name})?` : 'Xóa bản ghi này khỏi lịch sử? (bản ghi này không gắn ô nên số con trong ô không đổi)';
+            openConfirmModal(msg, () => {
+                if (linked && applyMoveEffect(it, linked.from, linked.to, -1, false)) return;
+                addAuditLog('Xóa lịch sử đàn', `${it.type} ${it.area}→${it.toArea} ${it.count} con (${it.date})`);
+                db.herd = db.herd.filter(x => x.id !== id); saveDB(); closeMoveEditModal(); renderActiveTab(); refreshActivePenHistory(); showToast('Đã xóa bản ghi');
+            });
+        }
+        function refreshActivePenHistory() {
+            const p = (db.pens || []).find(x => x.id === activePenId);
+            if (p && !document.getElementById('penDetailModal').classList.contains('hidden')) renderPenHistoryList(p);
+        }
+        function deleteHerdFromPenHistory(id) {
+            editingMoveId = id; deleteMoveRecord();
+        }
+        function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+        function renderMoveHistory() {
+            const listEl = document.getElementById('moveHistoryList');
+            if (!listEl) return;
+            const q = (document.getElementById('moveHistSearch')?.value || '').trim().toLowerCase();
+            const month = document.getElementById('moveHistMonth')?.value || '';
+            const role = document.getElementById('moveHistRole')?.value || 'all';
+            const areaLabel = a => { const n = normalizeHerdAreaName(a); return n === 'Đực giống' ? 'Chuồng đực' : (n || '—'); };
+            const all = (db.herd || []).filter(it => it.type === 'move');
+            const rows = all.filter(it => {
+                if (month && !String(it.date || '').startsWith(month)) return false;
+                if (role === 'sow' && it.pigRole !== 'sow') return false;
+                if (role === 'piglet' && it.pigRole === 'sow') return false;
+                if (q && !`${it.note || ''} ${it.batchCode || ''} ${areaLabel(it.area)} ${areaLabel(it.toArea)}`.toLowerCase().includes(q)) return false;
+                return true;
+            }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+            const totalMoved = rows.reduce((s, it) => s + (Number(it.count) || 0), 0);
+            const sumEl = document.getElementById('moveHistorySummary');
+            if (sumEl) sumEl.textContent = all.length === 0 ? 'Chưa có lần chuyển nào.' : `${rows.length}/${all.length} lần chuyển • tổng ${totalMoved} con`;
+            const moreBtn = document.getElementById('moveHistMoreBtn');
+            if (rows.length === 0) { listEl.textContent = all.length === 0 ? 'Chưa có lần chuyển đàn nào được ghi nhận.' : 'Không có lần chuyển nào khớp bộ lọc.'; if (moreBtn) moreBtn.classList.add('hidden'); return; }
+            listEl.innerHTML = rows.slice(0, moveHistLimit).map(it => {
+                const isSow = it.pigRole === 'sow';
+                return `<div onclick="openMoveEdit('${escHtml(it.id)}')" class="p-2 rounded-xl bg-blue-50/60 border border-blue-100 flex items-start cursor-pointer active:scale-[0.99] justify-between gap-2"><div class="min-w-0"><div class="text-[12px] font-extrabold text-slate-800">${escHtml(areaLabel(it.area))} → ${escHtml(areaLabel(it.toArea))}</div><div class="text-[11px] font-bold text-blue-800">${Number(it.count) || 0} con${isSow ? ' [nái mẹ]' : ''}${it.batchCode ? ` • Lô ${escHtml(it.batchCode)}` : ''}</div>${it.note ? `<div class="text-[10px] text-slate-500 break-words">${escHtml(it.note)}</div>` : ''}</div><div class="text-right shrink-0"><div class="text-[10px] font-semibold text-slate-500">${escHtml(fmtDateVN(it.date))}</div><div class="text-[10px] font-bold text-blue-600 mt-0.5">✏️ Sửa</div></div></div>`;
+            }).join('');
+            if (moreBtn) moreBtn.classList.toggle('hidden', rows.length <= moveHistLimit);
+        }
         function renderHerd() {
+            renderMoveHistory();
             const { areas, farrowSows, total, loss } = calcHerdByArea();
             renderOwnerQuickBoard(); renderLowStockBanner(); renderTodayTasks(); renderSowBreakdownUI(farrowSows);
             document.getElementById('herdTotalCount').textContent = `${total} con`;
